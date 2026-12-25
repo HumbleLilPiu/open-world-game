@@ -18,8 +18,8 @@ function landHeight(x, z) {
   const inland = coastDistance(x, z);
   if (inland > -30) {
     const beach = smoothstep(-30, 60, inland) * 5, cliff = smoothstep(26, 86, inland + (fractalNoise(x * 0.02, z * 0.02, 3) - 0.5) * 46);
-    const hills = 34 + 66 * ridgedNoise(x * 0.0035 + 4, z * 0.0035, 4) + inland * 0.10;
-    h = beach + cliff * hills + (fractalNoise(x * 0.03, z * 0.03, 3) - 0.5) * 5 * smoothstep(-10, 60, inland);
+    const hills = 34 + 66 * ridgedNoise(x * 0.0035 + 4, z * 0.0035, 4) + inland * 0.10, tall = 0.42 + 1.15 * smoothstep(0.30, 0.72, fractalNoise(x * 0.0023 + 31, z * 0.0023 + 7, 2));
+    h = beach + cliff * hills * tall + (fractalNoise(x * 0.03, z * 0.03, 3) - 0.5) * 5 * smoothstep(-10, 60, inland);
   }
   h *= smoothstep(95, 175, Math.hypot((x + 600) / 1.15, z - 548)); // the cliffs stand back to leave Keelhaven its cove
   for (const m of MESAS) {

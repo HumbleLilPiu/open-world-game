@@ -39,13 +39,13 @@ class DustAndSpray {
     this.list.push({ p: at.slice(), v: velocity.slice(), age: 0, life, size, grow, color, alpha, kind, gravity, drag, heading, squash, spin: this.random() * TAU });
   }
   trail(position, heading, speed, wet, dt) {
-    const r = this.random, rate = clamp(speed * (wet ? 3.2 : 2.6), 0, 70) * dt;
+    const r = this.random, rate = clamp(speed * (wet ? 7 : 2.6), 0, 150) * dt;
     for (let i = Math.floor(rate + r()); i > 0; i--) {
       const side = r.sign() * 1.25, back = -1.4 - r() * 0.8;
       const at = [position[0] + Math.cos(heading) * side + Math.sin(heading) * back, position[1] + 0.12, position[2] - Math.sin(heading) * side + Math.cos(heading) * back];
       const out = [Math.cos(heading) * side * (0.5 + r()), wet ? 1.4 + r() * 2.2 : 0.35 + r() * 0.6, -Math.sin(heading) * side * (0.5 + r())];
-      if (wet) this.emit({ at, velocity: out, life: 0.5 + r() * 0.35, size: 0.13 + r() * 0.2, grow: 1.2, color: [1, 1, 1], alpha: 0.6, gravity: 7 });
-      else this.emit({ at, velocity: out, life: 1.4 + r() * 1.5, size: 0.35 + r() * 0.35, grow: 3.4, color: [0.93, 0.86, 0.82], alpha: 0.3 });
+      if (wet) this.emit({ at, velocity: out, life: 0.45 + r() * 0.35, size: 0.05 + r() * r() * 0.16, grow: 1.6, color: [1, 1, 1], alpha: 0.5, gravity: 7, squash: 1 + r() });
+      else this.emit({ at, velocity: out, life: 1.4 + r() * 1.5, size: 0.3 + r() * 0.35, grow: 4.2, color: [0.95, 0.86, 0.80], alpha: 0.2 });
     }
   }
   windRibbons(eye, forward, wind, dt) {

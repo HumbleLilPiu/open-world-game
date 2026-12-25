@@ -16,7 +16,7 @@ function shapeCart(f, livery) {
   f.paint(PAINT.tar, SURFACE.wood); f.beam([-1.75, -0.45, 0.75], [1.75, -0.45, 0.75], 0.17); for (const s of [-1, 1]) { f.beam([s * 1.62, -0.42, 0.75], [s * 0.72, -0.05, 1.7], 0.09); f.beam([s * 1.62, -0.42, 0.75], [s * 0.76, -0.05, -0.35], 0.09); } f.beam([0, -0.1, -2.75], [0, -0.62, -3.15], 0.16);
   // cargo: chart tubes, crate, rope, lantern
   f.paint(PAINT.pale, SURFACE.wood); f.push(M4.translate(0.28, -0.32, 0.32), M4.rotateY(0.15)).box(0.62, 0.5, 0.62).pop(); f.paint(PAINT.rust, SURFACE.cloth).push(M4.translate(-0.32, -0.18, 0.2)).ellipsoid(0.3, 0.22, 0.36, 10, 7).pop(); f.paint(0xc9a56a, SURFACE.rope); const coil = []; for (let i = 0; i <= 40; i++) coil.push([Math.sin(i * 0.63) * 0.22 - 0.3, -0.3 + i * 0.004, Math.cos(i * 0.63) * 0.22 + 1.6]); f.tube(coil, 0.035, 5);
-  f.paint(PAINT.tar, SURFACE.wood).beam([0.5, -0.1, -2.7], [0.5, 1.05, -2.9], 0.06); f.paint(0xffd08a, SURFACE.lamp).push(M4.translate(0.5, 0.92, -2.98)).ellipsoid(0.12, 0.17, 0.12, 8, 6).pop();
+  f.paint(PAINT.tar, SURFACE.wood).beam([0.5, -0.1, -2.7], [0.5, 1.05, -2.9], 0.06); f.paint(0xffd08a, SURFACE.lamp).push(M4.translate(0.5, 0.92, -2.98)).ellipsoid(0.075, 0.11, 0.075, 8, 6).pop();
   // mast and standing rigging
   f.paint(PAINT.oak, SURFACE.wood); f.push(M4.translate(0, -0.45, 0.85)).cylinder(0.105, 0.05, 7.6, 10).pop(); f.paint(PAINT.tar, SURFACE.rope); for (const p of [[-0.82, 0, 0.4], [0.82, 0, 0.4], [0, 0.6, 4.45], [0, 0.05, -2.95]]) f.tube([p, [0, 6.9, 0.85]], 0.018, 4);
   // jib
@@ -25,7 +25,7 @@ function shapeCart(f, livery) {
   for (const [part, r, w] of [[CART_PART.wheelL, 0.92, 0.16], [CART_PART.wheelR, 0.92, 0.16], [CART_PART.wheelBack, 0.62, 0.18]]) { f.bone(part).paint(PAINT.oak, SURFACE.wood).spokedWheel(r, w, r > 0.8 ? 12 : 9, 0.075); f.paint(0x3d3a3c, SURFACE.brass, 0.45); const tyre = []; for (let i = 0; i <= 32; i++) tyre.push([0, Math.sin(i / 32 * TAU) * (r + 0.06), Math.cos(i / 32 * TAU) * (r + 0.06)]); f.tube(tyre, 0.05, 6); f.paint(0xd8402a, SURFACE.paint).push(M4.rotateZ(Math.PI / 2), M4.translate(0, -0.15, 0)).cylinder(0.15, 0.15, 0.3, 10).pop(); }
   // mainsail with a rising sun, hinged at the mast; belly is along +x so it can be scaled by the wind
   f.bone(CART_PART.sail); const tack = [0, 0.95, -0.12], clew = [0, 1.15, -4.05], throat = [0, 4.9, -0.10], peak = [0, 7.0, -2.75]; f.paint(PAINT.oak, SURFACE.wood); f.beam([0, 0.86, 0], [0, 1.08, -4.2], 0.11); f.beam([0, 4.85, 0.05], [0, 7.15, -2.9], 0.10); f.surface = SURFACE.cloth; f.gloss = 0;
-  f.sheet((u, v) => { const p = V3.lerp(V3.lerp(tack, clew, u), V3.lerp(throat, peak, u), v); p[0] = Math.pow(Math.sin(Math.pow(u, 0.8) * Math.PI), 0.9) * Math.sin((v * 0.86 + 0.09) * Math.PI) * 0.95; return p; }, 40, 40, (u, v) => u * (1 - v) * 0.05, (u, v) => { const sx = (u - 0.5) * 3.4, sy = (v - 0.42) * 4.6, d = Math.hypot(sx, sy), ray = Math.abs(((Math.atan2(sx, sy) / TAU * 16 + 32) % 1) - 0.5) < 0.24; return hexColor(d < 0.62 ? livery.sun : d < 0.72 ? livery.field : d < 1.12 && ray && sy > -0.2 ? livery.sun : v < 0.13 || (v > 0.17 && v < 0.21) || v > 0.91 ? livery.band : livery.field); });
+  f.sheet((u, v) => { const p = V3.lerp(V3.lerp(tack, clew, u), V3.lerp(throat, peak, u), v); p[0] = Math.pow(Math.sin(Math.pow(u, 0.8) * Math.PI), 0.9) * Math.sin((v * 0.86 + 0.09) * Math.PI) * 0.95; return p; }, 84, 72, (u, v) => u * (1 - v) * 0.05, (u, v) => { const sx = (u - 0.5) * 3.4, sy = (v - 0.42) * 4.6, d = Math.hypot(sx, sy), ray = Math.abs(((Math.atan2(sx, sy) / TAU * 16 + 32) % 1) - 0.5) < 0.24; return hexColor(d < 0.62 ? livery.sun : d < 0.72 ? livery.field : d < 1.12 && ray && sy > -0.2 ? livery.sun : v < 0.13 || (v > 0.17 && v < 0.21) || v > 0.91 ? livery.band : livery.field); });
   f.paint(PAINT.tar, SURFACE.rope); for (const v of [0.3, 0.6]) f.tube([V3.lerp(tack, throat, v), V3.add(V3.lerp(V3.lerp(tack, throat, v), V3.lerp(clew, peak, v), 0.5), [1.0 * Math.sin((v * 0.86 + 0.09) * Math.PI), 0, 0]), V3.lerp(clew, peak, v)], 0.014, 4);
   f.bone(CART_PART.pennant); f.surface = SURFACE.cloth; f.sheet((u, v) => [Math.sin(u * 5) * 0.08, (0.5 - v) * 0.4 * (1 - u), -u * 1.7], 12, 3, (u) => u * 0.3, (u) => hexColor(u < 0.35 ? livery.band : livery.field));
   f.bone(CART_PART.tiller).paint(PAINT.pale, SURFACE.wood).beam([0, 0, 0], [0, 0.18, 1.15], 0.07); f.bone(0);
@@ -46,5 +46,6 @@ class SailCart {
     const drift = angleDelta(this.yaw, Math.atan2(wind.x, wind.z)); set(CART_PART.pennant, M4.chain(body, T(0, 8.4, 0.85), M4.rotateY(drift + Math.PI))); set(CART_PART.tiller, M4.chain(body, T(0, 1.42, -2.85), M4.rotateY(this.steer * 0.55)));
     this.model = M4.chain(M4.place(this.x, this.y, this.z, this.yaw), M4.rotateX(this.pitch), M4.rotateZ(this.roll)); this.body = body;
   }
-  seat() { return M4.point(this.model, M4.point(this.body, [0, 0.93, -1.95])); }
+  // Where the pilot stands, one hand on the tiller.
+  helm() { return M4.point(this.model, M4.point(this.body, [0, 0.98, -1.75])); }
 }

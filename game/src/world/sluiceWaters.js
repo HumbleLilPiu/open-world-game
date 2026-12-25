@@ -11,6 +11,8 @@ class SluiceWaters {
     WATERWAYS.forEach((way, i) => this.bakeWaterway(way, i));
     this.bakeFlood(); this.bakeGround();
   }
+  // The Pilot's Line runs on a low causeway: water comes right up to the red shell but never over it.
+  causeway(x, z) { const road = nearestRoadDistance(x, z); return road < 11 ? smoothstep(5.6, 10.5, road) : 1; }
   store(sluice, texel, value) { const field = sluice < 4 ? this.a : this.b, k = texel * 4 + sluice % 4; field[k] = Math.max(field[k], saturate(value) * 255); }
   // Visit texels inside a box, handing back their world position.
   eachTexel(x0, z0, x1, z1, visit) {
@@ -23,19 +25,19 @@ class SluiceWaters {
       const path = smoothPath(points, 6), xs = path.map((p) => p[0]), zs = path.map((p) => p[1]), pad = half * 2.2;
       this.eachTexel(Math.min(...xs) - pad, Math.min(...zs) - pad, Math.max(...xs) + pad, Math.max(...zs) + pad, (x, z, t) => {
         const near = nearestOnPath(path, x, z), width = half * (0.72 + 0.56 * fractalNoise(x * 0.03 + 5, z * 0.03, 3));
-        this.store(sluice, t, (1 - near.distance / (width * 2)) * (1 - 0.62 * near.along));
+        this.store(sluice, t, (1 - near.distance / (width * 2)) * (1 - 0.62 * near.along) * this.causeway(x, z));
       });
     }
     for (const [cx, cz, rx, rz] of way.basins) this.eachTexel(cx - rx * 1.8, cz - rz * 1.8, cx + rx * 1.8, cz + rz * 1.8, (x, z, t) => {
       const d = Math.hypot((x - cx) / rx, (z - cz) / rz) * (0.80 + 0.4 * fractalNoise(x * 0.022, z * 0.022 + 8, 3));
-      this.store(sluice, t, (1 - d * 0.55) * (1 - 0.55 * saturate(Math.hypot(x - sx, z - sz) / 260)));
+      this.store(sluice, t, (1 - d * 0.55) * (1 - 0.55 * saturate(Math.hypot(x - sx, z - sz) / 260)) * this.causeway(x, z));
     });
   }
   bakeFlood() {
     this.eachTexel(-1200, -1200, 1200, 1200, (x, z, t) => {
       if (coastDistance(x, z) > 10 && !(z < -640 && Math.abs(x - 40) < 70)) return;
       const road = nearestRoadDistance(x, z), dry = fractalNoise(x * 0.008 + 3, z * 0.008 + 1, 3);
-      const cover = saturate(0.95 - smoothstep(0.52, 0.72, dry) * 0.75 - (road < 9 ? 0.75 * (1 - road / 9) : 0));
+      const cover = saturate(0.95 - smoothstep(0.52, 0.72, dry) * 0.75 - 0.95 * (1 - this.causeway(x, z)));
       this.store(7, t, cover * (1 - 0.68 * saturate(Math.hypot(x - 40, z + 760) / 1500)));
     });
   }

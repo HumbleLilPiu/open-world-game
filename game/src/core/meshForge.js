@@ -5,7 +5,7 @@
 // Surface kinds understood by the prop shader (see render/propShader.js).
 const SURFACE = {
   plain: 0, cloth: 1, brass: 2, window: 3, wood: 4, rock: 5, leaf: 6, plaster: 7,
-  rope: 8, paint: 9, skin: 10, lamp: 11, bone: 12, pool: 13, coral: 14, torrent: 15,
+  rope: 8, paint: 9, skin: 10, lamp: 11, bone: 12, pool: 13, coral: 14, torrent: 15, range: 16,
 };
 
 const hexColor = (hex) => [(hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255];

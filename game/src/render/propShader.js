@@ -68,7 +68,7 @@ void main(){
     c*=.82+.3*stain; c=mix(c,vec3(.44,.26,.19)*(.55+.45*mortar)*(.8+.4*hash12(floor(b))),chip*.85); c*=.82+.18*smoothstep(0.,1.6,vWorld.y);
   } else if(vSurface==8){ c*=.7+.45*step(.5,fract(vUv.x*5.+vUv.y*9.)); }
   else if(vSurface==10){ wrap=.45; c*=vec3(1.04,.98,.96); }
-  else if(vSurface==11){ glow=c*(.25+5.5*uNight); }
+  else if(vSurface==11){ glow=c*(.10+5.5*uNight); c*=.75; }
   else if(vSurface==12){ float s=fbm2(vUv*vec2(.7,5.)); c*=.72+.42*s; c=mix(c,c*vec3(.80,.68,.55),smoothstep(5.,0.,vWorld.y)*.5); wrap=.3; }
   else if(vSurface==13){ // still brine in the terraces
     vec2 rip=vec2(noise2(vWorld.xz*2.6+uTime*.6),noise2(vWorld.zx*2.6-uTime*.5))-.5; n=normalize(vec3(rip.x*.06,1.,rip.y*.06));
@@ -81,6 +81,10 @@ void main(){
   } else if(vSurface==15){ // falling water
     float fall=noise2(vec2(vUv.x*26.,vUv.y*3.2+uTime*3.4))*.6+noise2(vec2(vUv.x*60.,vUv.y*7.+uTime*6.))*.4;
     c=mix(vec3(.12,.46,.50),vec3(.95),smoothstep(.35,.8,fall)); wrap=.8; glow=c*uAmbientUp*.3;
+  } else if(vSurface==16){ // snow range, seen through miles of air
+    float crag=fbm2(vWorld.xz*.013+vWorld.y*.01),snow=smoothstep(-.04,.10,(vWorld.y-300.)/560.+(crag-.5)*.55+(n.y-.55)*.35);
+    vec3 rock=mix(vec3(.23,.17,.22),vec3(.42,.27,.24),crag); c=mix(rock,vec3(.93,.94,.98),snow); vec3 lit=c*(uSunColor*max(dot(n,uSunDir),0.)*.85+mix(uAmbientDown,uAmbientUp,.75));
+    vec3 far=normalize(vWorld-uEye); float veil=mix(.84,.50,smoothstep(40.,430.,vWorld.y)); outColor=vec4(mix(lit,skyGradient(vec3(far.x,max(far.y,.05),far.z)),veil),1.); return;
   } else { c*=.88+.2*fbm2(vLocal.xz*2.+vLocal.y*1.7); }
   float shadow=sunShadow(vWorld,n);
   vec3 color=litSurface(c,n,view,shadow,gloss,metal,wrap,vWorld);
@@ -90,7 +94,7 @@ void main(){
 
 const PROP_DEPTH_FRAGMENT = `
 in vec3 vWorld; flat in int vSurface; out vec4 outColor;
-void main(){ if(vSurface==13||vSurface==15) discard; outColor=vec4(1.); }`;
+void main(){ if(vSurface==13||vSurface>14) discard; outColor=vec4(1.); }`;
 
 function createPropPrograms(device) {
   return {

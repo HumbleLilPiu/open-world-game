@@ -1,7 +1,7 @@
 // Paints the sea chart from the same terrain and water the world uses, so map and land always agree.
 'use strict';
 
-const CHART_SIZE = 1200;
+const CHART_SIZE = 1200, CHART_ZOOM = 1.2;
 const chartXY = (x, z, size = CHART_SIZE) => [(x / WORLD_SPAN + 0.5) * size, (z / WORLD_SPAN + 0.5) * size];
 
 class ChartPainter {
@@ -37,8 +37,9 @@ class ChartPainter {
   }
   arrow(g, x, y, yaw, s, color, edge = '#fff6e0') { g.save(); g.translate(x, y); g.rotate(Math.PI - yaw); g.scale(s, s); g.beginPath(); g.moveTo(0, -11); g.lineTo(7.5, 8.5); g.lineTo(0, 4); g.lineTo(-7.5, 8.5); g.closePath(); g.fillStyle = color; g.strokeStyle = edge; g.lineWidth = 2.6; g.stroke(); g.fill(); g.restore(); }
 
+  // The full sheet is trimmed to the coast so names can be large enough to read.
   drawFull(canvas, world) {
-    const g = canvas.getContext('2d'), n = canvas.width, k = n / CHART_SIZE; this.refresh(); g.clearRect(0, 0, n, n); g.drawImage(this.live, 0, 0, n, n); const t = performance.now() / 1000, q = world.quests, font = 'Palatino Linotype, Palatino, Georgia, serif';
+    const g = canvas.getContext('2d'), n = canvas.width * CHART_ZOOM, k = canvas.width / CHART_SIZE * 1.18; g.setTransform(1, 0, 0, 1, 0, 0); g.translate((canvas.width - n) / 2, (canvas.width - n) / 2); this.refresh(); g.clearRect(0, 0, n, n); g.drawImage(this.live, 0, 0, n, n); const t = performance.now() / 1000, q = world.quests, font = 'Palatino Linotype, Palatino, Georgia, serif';
     g.textAlign = 'center'; g.fillStyle = 'rgba(92,58,44,.72)'; for (const r of REGION_NAMES) { const [x, y] = chartXY(r.x, r.z, n); g.font = `italic ${26 * k}px ${font}`; g.fillText(r.name, x, y); }
     const label = (text, x, y, size, color = '#33211c', bold = true) => { g.font = `${bold ? '700 ' : ''}${size * k}px ${font}`; g.lineWidth = 6 * k; g.strokeStyle = 'rgba(246,234,208,.92)'; g.lineJoin = 'round'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
     for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const x = (i + 0.5) * n / 5, y = (j + 0.5) * n / 5, a = Math.PI - world.wind.heading, drift = ((t * 0.25 + i * 0.3 + j * 0.17) % 1 - 0.5) * 40 * k; g.save(); g.translate(x, y); g.rotate(a); g.translate(0, -drift); g.strokeStyle = 'rgba(47,111,120,.55)'; g.lineWidth = 2.4 * k; g.beginPath(); g.moveTo(0, 15 * k); g.lineTo(0, -15 * k); g.lineTo(-5 * k, -7 * k); g.moveTo(0, -15 * k); g.lineTo(5 * k, -7 * k); g.stroke(); g.restore(); }
@@ -46,7 +47,7 @@ class ChartPainter {
     const now = q.current(); for (const l of LANDMARKS) { const [x, y] = chartXY(l.x, l.z, n), open = q.opened.has(l.sluice); if (l.sluice === now && !q.finished) { g.beginPath(); g.arc(x, y, (27 + Math.sin(t * 3) * 3) * k, 0, TAU); g.strokeStyle = '#c0341f'; g.lineWidth = 5 * k; g.stroke(); } this.stamp(g, l, x, y, 1.18 * k, open); label(l.name, x, y + 45 * k, 25); }
     if (q.freight) { const p = FREIGHT_YARDS[q.freight.job.to], [x, y] = chartXY(p[0], p[1], n); label('✕', x, y, 34, '#2e3f74'); } if (!world.riding) { const [x, y] = chartXY(world.cart.x, world.cart.z, n); g.fillStyle = '#d8402a'; g.beginPath(); g.moveTo(x, y - 13 * k); g.lineTo(x + 10 * k, y + 7 * k); g.lineTo(x, y + 7 * k); g.fill(); g.fillStyle = '#33211c'; g.fillRect(x - 11 * k, y + 8 * k, 22 * k, 5 * k); }
     const [px, py] = chartXY(world.at[0], world.at[1], n); this.arrow(g, px, py, world.yaw, 1.5 * k, '#2e3f74');
-    g.save(); g.translate(n * 0.905, n * 0.10); g.strokeStyle = g.fillStyle = '#5c3a2c'; g.lineWidth = 2 * k; for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); const r = (i % 2 ? 30 : 58) * k; g.beginPath(); g.moveTo(0, -r); g.lineTo(7 * k, -8 * k); g.lineTo(-7 * k, -8 * k); g.closePath(); i % 2 ? g.stroke() : g.fill(); } g.restore(); label('N', n * 0.905, n * 0.10 - 66 * k, 26);
+    g.save(); g.translate(n * 0.845, n * 0.155); g.strokeStyle = g.fillStyle = '#5c3a2c'; g.lineWidth = 2 * k; for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); const r = (i % 2 ? 30 : 58) * k; g.beginPath(); g.moveTo(0, -r); g.lineTo(7 * k, -8 * k); g.lineTo(-7 * k, -8 * k); g.closePath(); i % 2 ? g.stroke() : g.fill(); } g.restore(); label('N', n * 0.845, n * 0.155 - 66 * k, 26);
   }
   drawDial(canvas, world) { // round minimap, north up
     const g = canvas.getContext('2d'), n = canvas.width, r = n / 2, span = world.riding ? 520 : 330, k = n / span; this.refresh(); g.save(); g.clearRect(0, 0, n, n); g.beginPath(); g.arc(r, r, r - 2, 0, TAU); g.clip(); const [cx, cy] = chartXY(world.at[0], world.at[1]), s = CHART_SIZE / WORLD_SPAN * span; g.fillStyle = '#b06a48'; g.fillRect(0, 0, n, n); g.drawImage(this.live, cx - s / 2, cy - s / 2, s, s, 0, 0, n, n);

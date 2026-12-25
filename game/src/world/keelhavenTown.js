@@ -9,8 +9,8 @@ function hullHouse(site, x, z, yaw, { w = 7, d = 9, h = 3.4, paint = PAINT.teal,
   f.paint(PAINT.tar, SURFACE.wood); for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.beam([sx * w * 0.49, 0.3, sz * d * 0.49], [sx * w * 0.478, tall + 0.4, sz * d * 0.478], 0.26);
   if (upper) { f.push(M4.translate(0, h + 0.35, 0)).box(w + 0.35, 0.24, d + 0.35).pop(); }
   // roof: an old boat, keel to the sky
-  f.push(M4.translate(0, tall + 0.25, 0), M4.rotateZ(Math.PI)); f.paint(paint, SURFACE.paint); f.hull(d * 1.42, w * 1.36, w * 0.50, { colorAt: site.hullPaint(paint, site.random() < 0.5 ? PAINT.rust : PAINT.tar), inside: false, stern: 7, sheer: 0.05 }); f.pop();
-  f.paint(PAINT.tar, SURFACE.wood); f.beam([0, tall + 0.2 + w * 0.49, -d * 0.62], [0, tall + 0.25 + w * 0.50, d * 0.42], 0.24);
+  f.push(M4.translate(0, tall + 0.25, 0), M4.rotateZ(Math.PI)); f.paint(paint, SURFACE.paint); f.hull(d * 1.42, w * 1.36, w * 0.60, { colorAt: site.hullPaint(paint, site.random() < 0.5 ? PAINT.rust : PAINT.tar), inside: false, stern: 7, sheer: 0.05 }); f.pop();
+  f.paint(PAINT.tar, SURFACE.wood); f.beam([0, tall + 0.2 + w * 0.59, -d * 0.62], [0, tall + 0.25 + w * 0.60, d * 0.42], 0.24);
   // front: door, windows, lamp
   f.push(M4.translate(0, 0.4, d / 2 - 0.02)); f.paint(site.random.pick([PAINT.rust, PAINT.indigo, PAINT.sage, PAINT.mustard]), SURFACE.wood).box(1.25, 2.25, 0.14); f.paint(PAINT.cream, SURFACE.wood); f.push(M4.translate(0, 2.25, 0)).box(1.65, 0.2, 0.26).pop();
   for (const s of [-1, 1]) f.at(s * w * 0.31, 1.0, 0, 0, () => site.window(1.15, 1.15)); if (upper) for (const s of [-1, 0, 1]) f.at(s * w * 0.29, 3.35, -0.06, 0, () => site.window(0.95, 1.2)); f.pop();
@@ -50,7 +50,7 @@ function cargoCrane(site, x, z, yaw, y) {
 function buildKeelhaven(site) {
   const cx = -578, cz = 534, open = Math.atan2(70, -64), r = site.random;
   const paints = [PAINT.teal, PAINT.rust, PAINT.mustard, PAINT.indigo, PAINT.sage, PAINT.coral, PAINT.teal, PAINT.plum, PAINT.mustard], walls = [PAINT.cream, 0xe8c9a4, 0xd9e0d3, 0xefd9b8, 0xe3b79a];
-  for (let i = 0; i < 9; i++) { const a = open + 0.86 + i * (TAU - 1.72) / 8, rad = 27 + (i % 2) * 3; hullHouse(site, cx + Math.sin(a) * rad, cz + Math.cos(a) * rad, a + Math.PI, { paint: paints[i], wall: walls[i % 5], upper: i % 3 === 1, w: 6.6 + (i % 3) * 0.7, awning: i % 4 === 2 ? [PAINT.rust, PAINT.cream] : i % 4 === 0 ? [PAINT.teal, PAINT.cream] : null }); }
+  for (let i = 0; i < 9; i++) { const a = open + 0.86 + i * (TAU - 1.72) / 8, rad = 27 + (i % 2) * 3; hullHouse(site, cx + Math.sin(a) * rad, cz + Math.cos(a) * rad, a + Math.PI, { paint: paints[i], wall: walls[i % 5], upper: i % 2 === 1, w: 6.6 + (i % 3) * 0.7, awning: i % 4 === 2 ? [PAINT.rust, PAINT.cream] : i % 4 === 0 ? [PAINT.teal, PAINT.cream] : null }); }
   for (let i = 0; i < 11; i++) { const a = open + 1.12 + i * (TAU - 2.24) / 10, rad = 49 + (i % 3) * 5; hullHouse(site, cx + Math.sin(a) * rad, cz + Math.cos(a) * rad, a + Math.PI + (r() - 0.5) * 0.5, { paint: paints[(i * 4 + 1) % 9], wall: walls[(i + 2) % 5], upper: i % 2 === 0, w: 6.2 + r() * 1.6, d: 8 + r() * 2 }); }
   harbourTower(site, -556, 512, 0.5);
   const fruit = [0xd9502f, 0xe8a13a, 0xd8c24a], fish = [0x9fb7bd, 0xc7a7a0, 0x6f8f9b], cloth = [0x2f8a8c, 0xb8472a, 0xdda235, 0x7a3b5a];

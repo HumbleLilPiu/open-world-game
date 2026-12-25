@@ -22,7 +22,7 @@ vec3 cliffColor(vec3 p){
   float bend=fbm2(p.xz*.012)*9.,y=p.y*.34+bend,band=noise2(vec2(y*1.5,2.)),lines=noise2(vec2(y*6.,5.));
   float side=dot(p.xz,vec2(.7,.72)),streak=fbm2(vec2(side*.21,p.y*.028+side*.013)),fall=smoothstep(.38,.7,streak);
   vec3 c=mix(vec3(.36,.105,.065),vec3(.60,.215,.105),smoothstep(.2,.65,band)); c=mix(c,vec3(.76,.42,.25),smoothstep(.62,.84,band)*(.25+.55*fbm2(p.xz*.018+3.)));
-  c=mix(c,c*vec3(.55,.50,.55),fall*.55); return c*(.80+.30*lines)*(.62+.72*fbm2(p.xz*.11+p.y*.09));
+  c=mix(c,c*vec3(.55,.50,.55),fall*.55); return c*(.84+.20*lines)*(.62+.72*fbm2(p.xz*.11+p.y*.09));
 }
 void main(){
   if(uMirror>.5&&vWorld.y<.03) discard;
@@ -58,7 +58,8 @@ void main(){
   // the Pilot's Line: crushed red shell with two wheel ruts
   float edge=(noise2(xz*1.3)-.5)*.22+(noise2(xz*5.)-.5)*.12; float road=smoothstep(.40,.58,mask.r+edge);
   vec3 shell=mix(vec3(.62,.135,.075),vec3(.80,.30,.18),noise2(xz*6.5))*(.78+.4*hash12(floor(xz*11.)));
-  float worn=smoothstep(.80,.97,mask.r)*.35; c=mix(c,mix(shell,vec3(.80,.55,.46),worn),road*.90*flatness);
+  float lane=(1.-mask.r)*12.8+(noise2(xz*.4)-.5)*.5,rut=exp(-pow((lane-1.75)*2.1,2.))*nearCells; shell*=1.-.30*rut; float crumb=(1.-smoothstep(14.,55.,dist))*step(.01,road); if(crumb>0.){ vec2 bit=saltCells(xz*2.6+noise2(xz*3.)*.4); shell=mix(shell,mix(shell*(.72+.5*bit.y),vec3(.93,.80,.70),step(.88,bit.y)*.6)*(.70+.30*smoothstep(.02,.16,bit.x)),crumb); } shell*=.80+.4*fbm2(xz*.55);
+  float worn=smoothstep(.80,.97,mask.r)*.22; c=mix(c,mix(shell,vec3(.80,.55,.46),worn),road*.90*flatness);
 
   // water: signed depth past the shoreline, broken up by noise
   vec2 water=waterField(xz); float depth=water.x+(noise2(xz*.32)-.5)*.045+(noise2(xz*1.4)-.5)*.014;
@@ -111,7 +112,7 @@ void main(){
   if(d.y>.012){
     vec2 p=d.xz/(d.y+.10)*.62+uWind.xy*uTime*.0035; float body=cloudShape(p),toward=cloudShape(p+uSunDir.xz*.09);
     float streak=fbm2(vec2(dot(p,vec2(.8,.6))*.55,dot(p,vec2(-.6,.8))*3.1)+11.);
-    float cover=smoothstep(.50,.72,body)*.92,wisp=smoothstep(.50,.80,streak)*.45; float lit=clamp(.55+(body-toward)*4.2,0.,1.);
+    float cover=smoothstep(.50,.72,body)*.92,wisp=smoothstep(.50,.80,streak)*.30; float lit=clamp(.55+(body-toward)*4.2,0.,1.);
     vec3 shade=mix(uZenith*.55+uHorizon*.35,uHorizon*.55+uAmbientUp*.4,.5); vec3 bright=uSunColor*.36+uAmbientUp*.75+uGlow*pow(s,4.)*.7;
     vec3 cloud=mix(shade,bright,lit); float fade=smoothstep(.012,.16,d.y);
     c=mix(c,cloud,cover*fade); c=mix(c,bright,wisp*fade*(1.-cover)*.6);
