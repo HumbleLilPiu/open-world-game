@@ -4,6 +4,7 @@
 const CART_PART = { hull: 0, wheelL: 1, wheelR: 2, wheelBack: 3, sail: 4, pennant: 5, tiller: 6 };
 const SAIL_LIVERIES = {
   sunrise: { name: 'Sunrise', field: 0xd8402a, band: 0xf3e6cb, sun: 0xf0b23a }, tidemark: { name: 'Tidemark', field: 0x1f7f86, band: 0xf3e6cb, sun: 0xe2705a }, nightwatch: { name: 'Nightwatch', field: 0x2e3f74, band: 0xdda235, sun: 0xf3e6cb },
+  tern: { name: 'Tern', field: 0xf1e8d2, band: 0x2e3f74, sun: 0xc0341f }, saffron: { name: 'Saffron', field: 0xe0a02e, band: 0x7a3b5a, sun: 0xf3e6cb }, kelp: { name: 'Kelp', field: 0x5c8f63, band: 0xf3e6cb, sun: 0xdda235 }, dusk: { name: 'Dusk', field: 0x7d3f63, band: 0xf3e6cb, sun: 0xe2705a },
 };
 
 function shapeCart(f, livery) {
@@ -32,18 +33,22 @@ function shapeCart(f, livery) {
 }
 
 class SailCart {
-  constructor(device) {
-    this.meshes = {}; for (const id in SAIL_LIVERIES) this.meshes[id] = forgeMesh(device, (f) => shapeCart(f, SAIL_LIVERIES[id])); this.livery = 'sunrise';
+  static built = new Map(); // one mesh per livery, shared by every cart that flies it
+  static meshFor(device, id) { if (!SailCart.built.has(id)) SailCart.built.set(id, forgeMesh(device, (f) => shapeCart(f, SAIL_LIVERIES[id]))); return SailCart.built.get(id); }
+  constructor(device, livery = 'sunrise') {
+    this.device = device; this.livery = livery; SailCart.meshFor(device, livery);
     this.x = -474; this.z = 444; this.y = 0; this.yaw = Math.atan2(66, -32); this.speed = 0; this.steer = 0; this.heel = 0; this.pitch = 0; this.roll = 0; this.spin = 0; this.boom = 0.4; this.fill = 0; this.trimmed = false; this.airTime = 0; this.bones = new Float32Array(16 * BONE_SLOTS); this.model = M4.identity(); this.pose(0, { x: 0, z: 1, strength: 1 });
   }
-  get mesh() { return this.meshes[this.livery]; }
+  get mesh() { return SailCart.meshFor(this.device, this.livery); }
+  // The stance of whoever is steering, for a Wayfarer to take up.
+  pilotPose() { const [x, y, z] = this.helm(); return { x, y, z, yaw: this.yaw, helm: 0.55 + this.steer * 0.25, stride: 0, look: this.steer * 0.5 + 0.12, stream: 0.3 + saturate(this.speed / 18), lean: 0.06 + saturate(this.speed / 25) * 0.1, roll: -this.heel * 0.7 }; }
   // Rig the moving parts from the current physical state.
   pose(dt, wind) {
     const set = (i, m) => this.bones.set(m, i * 16), T = M4.translate; this.spin += this.speed * dt / 0.95; const jolt = Math.min(1, Math.abs(this.speed) / 14) * 0.012, shake = Math.sin(this.spin * 2.7) * jolt;
     const body = M4.chain(T(0, 0.02 + shake, 0), M4.rotateZ(this.heel), M4.rotateX(-shake * 0.6)); set(CART_PART.hull, body); const axleY = 1.32 - 0.45;
     set(CART_PART.wheelL, M4.chain(T(1.82, 0.95 + Math.max(0, this.heel) * 1.6, 0.75), M4.rotateX(this.spin))); set(CART_PART.wheelR, M4.chain(T(-1.82, 0.95 + Math.max(0, -this.heel) * 1.6, 0.75), M4.rotateX(this.spin))); set(CART_PART.wheelBack, M4.chain(T(0, 0.67, -3.15), M4.rotateY(-this.steer * 0.6), M4.rotateX(this.spin * 1.45)));
     const flutter = (1 - this.fill) * Math.sin(this.spin * 3 + performance.now() * 0.013) * 0.10, belly = Math.sign(this.boom || 1) * lerp(0.12, 1.05, this.fill); set(CART_PART.sail, M4.chain(body, T(0, axleY + 0.45, 0.85), M4.rotateY(-this.boom + flutter), M4.scale(belly, 1, 1)));
-    const drift = angleDelta(this.yaw, Math.atan2(wind.x, wind.z)); set(CART_PART.pennant, M4.chain(body, T(0, 8.4, 0.85), M4.rotateY(drift + Math.PI))); set(CART_PART.tiller, M4.chain(body, T(0, 1.42, -2.85), M4.rotateY(this.steer * 0.55)));
+    const drift = angleDelta(this.yaw, Math.atan2(wind.x, wind.z)); set(CART_PART.pennant, M4.chain(body, T(0, this.topmast ? 10.2 : 8.4, 0.85), M4.rotateY(drift + Math.PI))); set(CART_PART.tiller, M4.chain(body, T(0, 1.42, -2.85), M4.rotateY(this.steer * 0.55)));
     this.model = M4.chain(M4.place(this.x, this.y, this.z, this.yaw), M4.rotateX(this.pitch), M4.rotateZ(this.roll)); this.body = body;
   }
   // Where the pilot stands, one hand on the tiller.

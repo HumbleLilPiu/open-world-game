@@ -16,11 +16,13 @@ const SLUICE_TASKS = [
 ];
 
 class SluiceQuests {
-  constructor() { this.opened = new Set(); this.flags = {}; this.floats = new Set(); this.paddles = []; this.freight = null; this.freightDone = 0; this.best = 0; this.tracked = 0; this.cranking = -1; this.crank = 0; this.run = null; this.echo = new Map(); this.time = 0; this.quests = this; this.news = []; this.hour = 8.6; this.livery = 'sunrise'; }
+  constructor() { this.opened = new Set(); this.flags = {}; this.floats = new Set(); this.paddles = []; this.market = new FreightMarket(); this.fittings = {}; this.rumours = new Set(); this.best = 0; this.tracked = 0; this.cranking = -1; this.crank = 0; this.run = null; this.echo = new Map(); this.time = 0; this.quests = this; this.news = []; this.hour = 8.6; this.livery = 'sunrise'; }
+  get freight() { return this.market.load; }
+  get freightDone() { return this.market.delivered; }
   // --- keeping the log ---
-  save(world) { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ opened: [...this.opened], flags: this.flags, floats: [...this.floats], freightDone: this.freightDone, best: this.best, tracked: this.tracked, hour: world.hour, livery: this.livery, foot: [world.foot.x, world.foot.z, world.foot.yaw], cart: [world.cart.x, world.cart.z, world.cart.yaw], riding: world.riding })); } catch (e) { /* private windows simply do not keep a log */ } }
+  save(world) { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ opened: [...this.opened], flags: this.flags, floats: [...this.floats], freightDone: this.freightDone, shells: this.market.shells, fittings: this.fittings, rumours: [...this.rumours], best: this.best, tracked: this.tracked, hour: world.hour, livery: this.livery, foot: [world.foot.x, world.foot.z, world.foot.yaw], cart: [world.cart.x, world.cart.z, world.cart.yaw], riding: world.riding })); } catch (e) { /* private windows simply do not keep a log */ } }
   static read() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
-  load(data) { this.opened = new Set(data.opened); this.flags = data.flags; this.floats = new Set(data.floats); this.freightDone = data.freightDone; this.best = data.best; this.tracked = data.tracked; this.livery = data.livery || 'sunrise'; if (this.opened.has(3)) this.paddles = [0, 1, 2]; }
+  load(data) { this.opened = new Set(data.opened); this.flags = data.flags; this.floats = new Set(data.floats); this.market.delivered = data.freightDone; this.market.shells = data.shells || 0; this.fittings = data.fittings || {}; this.rumours = new Set(data.rumours || []); this.best = data.best; this.tracked = data.tracked; this.livery = data.livery || 'sunrise'; if (this.opened.has(3)) this.paddles = [0, 1, 2]; }
 
   tell(kind, text, sub = '') { this.news.push({ kind, text, sub }); }
   get finished() { return this.opened.has(7); }
@@ -59,10 +61,17 @@ class SluiceQuests {
   }
   // Freight has its own key, so a waiting crate never gets between you and your cart.
   freightOffer(world) {
-    if (this.freight || !this.opened.has(0)) return null; const job = FREIGHT_JOBS.find((j) => Math.hypot(FREIGHT_YARDS[j.from][0] - world.at[0], FREIGHT_YARDS[j.from][1] - world.at[1]) < 7); if (!job) return null; const to = landmarkById[job.to].name;
-    return { label: `Haul ${job.cargo} to ${to}`, act: () => { this.freight = { job, left: job.seconds }; this.tell('hint', 'Freight aboard', `${job.cargo} for ${to}. Pick your wind.`); world.sound.thud(); } };
+    if (this.freight || !this.opened.has(0)) return null; const yard = this.market.yardAt(world.at[0], world.at[1]); return yard ? { label: 'Read the freight board', act: () => world.hud.board.postLoads(yard, this.market) } : null;
   }
-  talk(who, world) { world.converse(who, who.lines(this)); if (who.id === 'ottoline') this.flags.met = 1; const l = landmarkById[who.home]; if (l.sluice > 0 && this.opened.has(0) && !this.opened.has(l.sluice)) this.tracked = l.sluice; }
+  takeCard(index, world) { // a load or a fitting picked from the notice board
+    const pick = world.hud.board.take(index); if (!pick) return;
+    if (pick.kind === 'loads') { const job = pick.card; this.market.accept(job); world.hud.board.close(); this.tell('hint', 'Freight aboard', `${job.cargo} for ${landmarkById[job.to].name}. Press M to choose a road.`); world.sound.thud(); return; }
+    const outcome = buyFitting(this, pick.card); world.hud.board.postFittings(this); if (outcome === 'fitted') { this.tell('item', pick.card.name, pick.card.rule); world.sound.fanfare(); this.save(world); } else if (outcome === 'short') { this.tell('hint', 'Not enough shells', 'Any yard with a crate outside has work.'); world.sound.thud(); }
+  }
+  hearRumour(crew, world) { // a hailed crew marks the nearest unfound float they have passed
+    const talk = world.traffic.hail(crew), near = GLASS_FLOATS.map((p, i) => ({ i, d: Math.hypot(p[0] - world.at[0], p[1] - world.at[1]) })).filter((f) => !this.floats.has(f.i) && !this.rumours.has(f.i)).sort((a, b) => a.d - b.d)[0]; world.sound.bell(1); if (near) this.rumours.add(near.i); this.tell('hint', crew.name, near ? `“${talk}” A float is marked on your chart.` : '“Fair wind, Magpie.”');
+  }
+  talk(who, world) { world.converse(who, who.lines(this), who.shed && this.opened.has(0) ? () => world.hud.board.postFittings(this) : null); if (who.id === 'ottoline') this.flags.met = 1; const l = landmarkById[who.home]; if (l.sluice > 0 && this.opened.has(0) && !this.opened.has(l.sluice)) this.tracked = l.sluice; }
   liftPaddle(i, world) { if (i === this.paddles.length) { this.paddles.push(i); world.sound.chime(i); this.tell('item', `${PADDLES[i].tone[0].toUpperCase() + PADDLES[i].tone.slice(1)} paddle up`, i === 2 ? 'All three hold. The wheel is free.' : 'It stays.'); } else { this.paddles = []; world.sound.thud(); this.tell('hint', 'The paddles drop', '“Salt before blush, and blush before leaf.”'); } }
   turnVane(v, world) { const want = world.wind.heading, off = angleDelta(v.yaw, want); v.yaw += Math.abs(off) < 0.5 ? off : Math.sign(off) * 0.8; world.sound.creak(); if (Math.abs(angleDelta(v.yaw, want)) < 0.3) { v.held = true; world.sound.chime(); if (world.props.vanes.every((q) => q.held)) { this.flags.vanes = 1; this.tell('item', 'The comb breathes', 'Every pipe is sounding. The wheel is free.'); } } }
   ring(b, i, world) { b.glow = 1; this.echo.set(i, ECHO_LIMIT); world.sound.bell(i); if (this.echo.size === 3) { this.flags.bells = 1; this.tell('item', 'All three, together', 'Under the salt, a latch lets go.'); } else this.tell('hint', `${this.echo.size} of 3 bells sounding`, 'Hurry, before the echo dies.'); }
@@ -72,7 +81,7 @@ class SluiceQuests {
     this.time += dt; const x = world.at[0], z = world.at[1]; for (const [i, left] of this.echo) { if (this.flags.bells) break; if (left - dt <= 0) { this.echo.clear(); this.tell('hint', 'The echo fades', 'All three must sound together.'); break; } this.echo.set(i, left - dt); }
     const offer = world.offer; if (offer && offer.hold && world.holding) { this.cranking = offer.sluice; this.crank += dt / (offer.sluice === 7 ? 3 : 1.7); if (Math.floor(this.crank * 9) !== this.clicked) { this.clicked = Math.floor(this.crank * 9); world.sound.ratchet(); } if (this.crank >= 1) { const i = this.cranking; this.crank = 0; this.cranking = -1; this.openSluice(i, world); } } else { this.crank = Math.max(0, this.crank - dt * 1.5); if (!this.crank) this.cranking = -1; }
     GLASS_FLOATS.forEach(([fx, fz], i) => { if (this.floats.has(i) || Math.hypot(fx - x, fz - z) > (world.riding ? 3 : 1.7) || Math.abs(world.contact.terrain.heightAt(fx, fz) - world.at[2]) > 3) return; this.floats.add(i); world.sound.chime(i % 5); this.tell('item', `Glass float ${this.floats.size} / 24`, this.floats.size === 24 ? 'The whole net, home.' : this.floats.size === 8 ? 'New sail: Tidemark. Press L aboard to change.' : 'It hums a little.'); });
-    if (this.freight) { const f = this.freight, p = FREIGHT_YARDS[f.job.to]; f.left -= dt; if (Math.hypot(p[0] - x, p[1] - z) < 9) { this.freight = null; this.freightDone++; world.sound.fanfare(); this.tell('item', 'Freight delivered', this.freightDone === 2 ? 'New sail: Nightwatch. Press L aboard to change.' : `${f.left.toFixed(0)} seconds to spare.`); this.save(world); } else if (f.left <= 0) { this.freight = null; this.tell('hint', 'Too slow', 'The cargo went off. So did the customer.'); } }
+    const outcome = this.market.carry(dt, x, z, world.knocked); if (outcome === 'delivered') { world.sound.fanfare(); this.tell('item', `Paid ${this.market.lastPaid} shells`, this.freightDone === 2 ? 'New sail: Nightwatch. Press L aboard to change.' : 'Freight delivered.'); this.save(world); } else if (outcome === 'late') this.tell('hint', 'Too slow', 'The cargo went off. So did the customer.'); else if (outcome === 'cracked') this.tell('hint', 'Something cracked', `Worth ${Math.round(this.freight.worth)} shells now.`);
     if (world.riding) this.slalom(dt, world);
   }
   slalom(dt, world) {

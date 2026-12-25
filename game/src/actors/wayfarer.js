@@ -11,6 +11,10 @@ const WARDROBE = {
   ilo: { coat: 0x7a3b5a, trim: 0xdda235, scarf: 0x7d9a72, trousers: 0x2e3f74, boots: 0x3b2d27, skin: 0xc98d66, hair: 0x3a241a, hat: 'brim', hatColor: 0x8a6242 },
   marn: { coat: 0x7d9a72, trim: 0x3b2d27, scarf: 0xb8472a, trousers: 0x6d7480, boots: 0x3b2d27, skin: 0xe2b48c, hair: 0xc8a45a, hat: 'wrap', hatColor: 0x2f8a8c },
   child: { coat: 0xe2705a, trim: 0xefe3cc, scarf: 0x2f8a8c, trousers: 0x3a4a5c, boots: 0x4a3024, skin: 0xa8704c, hair: 0x2a1c18, small: 0.68 },
+  fisher: { coat: 0x46697d, trim: 0xefe3cc, scarf: 0xdda235, trousers: 0x5b4a3c, boots: 0x2a211d, skin: 0x9a6444, hair: 0x4a3a30, hat: 'wrap', hatColor: 0xb8472a, beard: true, bulk: 1.1 },
+  widow: { coat: 0x9c4a6a, trim: 0xefe3cc, scarf: 0x2e3f74, trousers: 0x3b2d27, boots: 0x3b2d27, skin: 0xd9a27c, hair: 0xd8d4cc, hat: 'brim', hatColor: 0xefe3cc },
+  baker: { coat: 0xefe3cc, trim: 0xb8472a, scarf: 0xe2705a, trousers: 0x6d7480, boots: 0x4a3024, skin: 0x7a4a32, hair: 0x1d1512, hat: 'wrap', hatColor: 0xefe3cc, bulk: 1.15 },
+  hob: { coat: 0xdda235, trim: 0x3b2d27, scarf: 0x2f8a8c, trousers: 0x5b4a3c, boots: 0x3b2d27, skin: 0xb87a56, hair: 0x8f8a82, hat: 'brim', hatColor: 0x2f8a8c, beard: true, bulk: 1.12 },
 };
 
 function tailorFigure(f, look) {
@@ -37,7 +41,8 @@ function tailorFigure(f, look) {
 }
 
 class Wayfarer {
-  constructor(device, lookName) { this.look = WARDROBE[lookName]; this.mesh = forgeMesh(device, (f) => tailorFigure(f, this.look)); this.size = this.look.small || 1; this.bones = new Float32Array(16 * BONE_SLOTS); this.model = M4.identity(); this.phase = 0; this.idle = Math.random() * 9; for (let i = 0; i < BONE_SLOTS; i++) this.bones.set(M4.identity(), i * 16); }
+  static tailored = new Map(); // people who dress alike share a mesh
+  constructor(device, lookName) { this.look = WARDROBE[lookName]; if (!Wayfarer.tailored.has(lookName)) Wayfarer.tailored.set(lookName, forgeMesh(device, (f) => tailorFigure(f, this.look))); this.mesh = Wayfarer.tailored.get(lookName); this.size = this.look.small || 1; this.bones = new Float32Array(16 * BONE_SLOTS); this.model = M4.identity(); this.phase = 0; this.idle = Math.random() * 9; for (let i = 0; i < BONE_SLOTS; i++) this.bones.set(M4.identity(), i * 16); }
   // pose: { x, y, z, yaw, stride (0..1), seated, airborne, reach (0..1), wave (0..1), lean, look }
   pose(p, dt) {
     const stride = p.stride || 0; this.phase += dt * (3.2 + stride * 8.6) * (stride > 0.03 ? 1 : 0); this.idle += dt; const s = Math.sin(this.phase), c = Math.cos(this.phase), breath = Math.sin(this.idle * 1.7) * 0.012, R = M4.rotateX, T = M4.translate, set = (i, m) => this.bones.set(m, i * 16);

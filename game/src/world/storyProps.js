@@ -4,7 +4,6 @@
 const MARROW_WEIGHTS = [[-10, 14], [9.5, -21], [-9, 72]].map(([x, z]) => { const p = M4.point(M4.place(MARROW.x, 0, MARROW.z, MARROW.yaw), [x, 0, z]); return [p[0], p[2]]; });
 const HANDLE_AT = [-558.4, 429.5];
 const ECHO_BELLS = [[-398, -128], [-306, -92], [-352, -196]];
-const FREIGHT_YARDS = { keelhaven: [-520, 452], marrow: [-222, 330], perpetua: [118, 408], terraces: [528, 300], windcomb: [560, -192], needles: [166, -124], drowned: [-262, -186] };
 
 // Twenty-four glass net-floats, tucked where a curious traveller would look.
 const GLASS_FLOATS = [[-604, 612], [-470, 500], [-560, 180], [-452, 58], [-590, -96], [-676, -452], [-560, -262], [-394, -248], [-336, -122], [-330, -470], [-118, -280], [-30, -574], [122, -690], [330, -240], [300, -470], [470, -470], [648, -252], [716, 96], [724, 398], [440, 470], [320, 128], [172, 214], [-20, 462], [-238, 300]];
@@ -25,6 +24,7 @@ class StoryProps {
     this.torrent = make((f) => { f.paint(0xffffff, SURFACE.torrent); f.push(M4.translate(DOOR.x, 0, DOOR.z)); f.sheet((u, v) => { const a = (u - 0.5) * Math.PI, r = DOOR.radius * 0.96; return [Math.sin(a) * r * (1 + v * 0.35), lerp(DOOR.y + Math.cos(a) * r * 0.6, 0.1, Math.pow(v, 1.7)), 3 + v * 26 + Math.cos(a) * 3]; }, 30, 22); for (const s of [-1, 1]) f.sheet((u, v) => [s * 52 + (u - 0.5) * 9, lerp(43.5, 0, Math.pow(v, 1.4)), 6 + v * 15 + Math.sin(u * 9) * 0.4 - 12], 8, 18); f.pop(); });
     this.medal = make((f) => { f.push(M4.rotateX(Math.PI / 2)); f.paint(0xd6a94a, SURFACE.brass, 0.7).lathe([[1.25, -0.2], [1.3, 0.2], [1.0, 0.3], [0.95, 0.12], [0.02, 0.12]], 20).pop(); }); this.medalLit = make((f) => { f.push(M4.rotateX(Math.PI / 2)); f.paint(0x7fe8d8, SURFACE.lamp).lathe([[0.95, 0.2], [0.02, 0.32]], 20).pop(); });
     this.crate = make((f) => { f.paint(PAINT.pale, SURFACE.wood).box(0.95, 0.85, 0.95); f.paint(PAINT.teal, SURFACE.paint); f.push(M4.translate(0, 0.32, 0)).box(1.0, 0.2, 1.0).pop(); }); this.basket = make((f) => { f.paint(PAINT.pale, SURFACE.rope).lathe([[1.2, 0], [1.35, 0.5], [1.35, 1.0], [1.25, 1.0], [1.2, 0.15], [0.02, 0.12]], 18); f.paint(PAINT.tar, SURFACE.rope); for (let i = 0; i < 4; i++) f.beam([Math.sin(i * 1.57) * 1.3, 1, Math.cos(i * 1.57) * 1.3], [0, 4.2, 0], 0.05); });
+    this.pennant = make((f) => { f.paint(PAINT.pale, SURFACE.wood).cylinder(0.055, 0.035, 3.4, 6); f.surface = SURFACE.cloth; f.sheet((u, v) => [(0.5 - v) * 0.95 * (1 - u), 2.9 + (0.5 - v) * 0.1, u * 2.1], 8, 4, (u) => u * 0.5, (u) => hexColor(Math.floor(u * 4) % 2 ? 0xf3e6cb : 0x1f6f86)); f.sheet((u, v) => [Math.sin(u * 5) * 0.1, 3.3 - v * 0.95 * (1 - u), u * 2.1], 8, 4, (u) => u * 0.6, (u) => hexColor(Math.floor(u * 4) % 2 ? 0xf3e6cb : 0x1f6f86)); });
     this.signal = make((f) => { f.paint(0xffd26a, SURFACE.lamp).lathe([[0.02, 0], [0.34, 0.5], [0.02, 0.95]], 4); });
     this.hoistLift = 0; this.floodOpen = 0; this.marker = null; this.yardCrates = Object.values(FREIGHT_YARDS);
   }

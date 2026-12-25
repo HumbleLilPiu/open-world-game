@@ -17,10 +17,10 @@ const pointOfSail = (off) => { const a = Math.abs(off) / Math.PI; return a < 0.1
 
 const TOP_SPEED = 25;
 class SailingPhysics {
-  constructor(cart, contact, waters) { this.cart = cart; this.contact = contact; this.waters = waters; this.bump = 0; this.onWater = false; this.onRoad = false; this.off = 0; this.vy = 0; }
+  constructor(cart, contact, waters) { this.cart = cart; this.contact = contact; this.waters = waters; this.bump = 0; this.onWater = false; this.onRoad = false; this.off = 0; this.fittings = {}; this.drag = 1; }
   step(dt, control, wind) {
     const c = this.cart; this.off = angleDelta(wind.heading, c.yaw); const drive = sailDrive(this.off), depth = this.waters.depthAt(c.x, c.z), road = nearestRoadDistance(c.x, c.z);
-    this.onWater = depth > 0.004; this.onRoad = road < 7; const ground = this.contact.terrain.heightAt(c.x, c.z), rough = ground > 0.3 ? 0.42 : 1, surface = (this.onWater ? 1.18 : this.onRoad ? 1.10 : 1) * rough;
+    this.onWater = depth > 0.004; this.onRoad = road < 7; const ground = this.contact.terrain.heightAt(c.x, c.z), rough = ground > 0.3 ? 0.42 : 1, surface = groundPace(this.onWater, this.onRoad, this.fittings) * this.drag * rough;
     const wanted = control.throttle > 0 ? TOP_SPEED * drive * wind.strength * surface * (control.haste ? 1.14 : 0.92) : control.throttle < 0 ? -4 : 0, rate = control.throttle > 0 ? 0.42 : control.throttle < 0 ? (c.speed > 0.5 ? 1.9 : 0.8) : 0.24;
     c.speed = damp(c.speed, wanted, rate, dt); c.fill = damp(c.fill, control.throttle > 0 ? 0.55 + drive * 0.45 : 0.12, 2.4, dt); c.steer = damp(c.steer, control.steer, 5.5, dt);
     const agility = lerp(1.5, 0.62, saturate(Math.abs(c.speed) / TOP_SPEED)); c.yaw += c.steer * agility * dt * clamp(c.speed / 5, -0.7, 1);

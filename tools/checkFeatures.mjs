@@ -12,16 +12,24 @@ check('Set out begins the voyage on foot', await ask('return G.playing && !G.rid
 
 const stand = '(x, z) => { G.riding = false; G.foot.placeAt(x, z, 0); for (let i = 0; i < 4; i++) G.tick(0.05); }';
 const jobs = await ask(`Q.opened.add(0); Q.opened.add(1); Q.flags.met = 1; G.waters.setOpened([0, 1]); G.camera.direct(null); const stand = ${stand};
-  return FREIGHT_JOBS.map((job) => { stand(...FREIGHT_YARDS[job.from]); const offer = Q.freightOffer(G), was = Q.freightDone; if (offer) offer.act(); const aboard = !!Q.freight; stand(...FREIGHT_YARDS[Q.freight ? Q.freight.job.to : job.to]); return aboard && Q.freightDone === was + 1; });`);
-check('every freight yard offers a load and pays on delivery', jobs.every(Boolean), `${jobs.filter(Boolean).length} of ${jobs.length}`);
+  return FREIGHT_JOBS.map((job) => { stand(...FREIGHT_YARDS[job.from]); const offer = Q.freightOffer(G), was = Q.freightDone, purse = Q.market.shells; if (offer) offer.act(); const slot = Q.market.loadsAt(job.from).indexOf(job); Q.takeCard(slot, G); const aboard = !!Q.freight && Q.freight.job === job && !G.hud.board.open; stand(...FREIGHT_YARDS[job.to]); return aboard && Q.freightDone === was + 1 && Q.market.shells > purse; });`);
+check('every posted load can be taken, delivered and paid', jobs.every(Boolean), `${jobs.filter(Boolean).length} of ${jobs.length}`);
+const spoiled = await ask(`const M = new FreightMarket(), load = (kind) => { const job = FREIGHT_JOBS.find((j) => j.kind === kind); M.accept(job); return job; }; load('fragile'); const whole = M.load.worth, cracked = M.carry(0.1, 0, 0, true) === 'cracked' && M.load.worth < whole; const fish = load('fresh'); M.carry(20, 0, 0, false); const melts = M.load.worth < fish.pay; load('heavy'); const drags = M.drag() < 1; const late = M.carry(9999, 0, 0, false) === 'late' && !M.load; return { cracked, melts, drags, late };`);
+check('fragile cracks, fresh melts, heavy drags, late is lost', Object.values(spoiled).every(Boolean), JSON.stringify(spoiled));
+const shed = await ask(`const stand = ${stand}; Q.market.shells = 95; const hob = G.folk.people.find((p) => p.id === 'hob'); stand(hob.x + 1.5, hob.z); const label = G.offer && G.offer.label; Q.talk(hob, G); for (let i = 0; i < 9 && G.hud.speech; i++) G.hud.nextLine(); const open = G.hud.board.open; Q.takeCard(0, G); Q.takeCard(1, G); Q.takeCard(2, G); G.hud.board.close(); return { label, open, owned: Object.keys(Q.fittings), left: Q.market.shells, faster: groundPace(false, true, Q.fittings) > groundPace(false, true, {}) };`);
+check('Hob sells fittings for shells, and refuses when short', shed.open && shed.owned.join() === 'topsail,wheels' && shed.left === 0 && shed.faster, JSON.stringify(shed));
+const roads = await ask(`const stand = ${stand}; Q.tracked = 4; stand(G.cart.x + 6, G.cart.z); G.hud.toggleChart(true, G); const list = G.planner.options.map((r) => [r.name, Math.round(r.seconds), Math.round(r.metres), r.finds]), dry = G.planner.options.every((r) => r.path.slice(1, -1).every(([x, z]) => G.terrain.heightAt(x, z) < 2.5)); G.planner.choose(1); G.hud.toggleChart(false, G); return { list, dry, pennants: G.planner.pennants().length };`);
+check('the chart offers three clear roads and pennants mark the chosen one', roads.list.length === 3 && roads.dry && roads.pennants > 4, JSON.stringify(roads));
+const hailed = await ask(`const stand = ${stand}, c = G.traffic.crews[0]; stand(c.cart.x + 9, c.cart.z); const near = G.passing && G.passing.name; if (G.passing) Q.hearRumour(G.passing, G); return { near, rumours: Q.rumours.size, moved: G.traffic.crews.map((q) => Math.round(q.pace)) };`);
+check('a passing crew can be hailed and marks a float', !!hailed.near && hailed.rumours === 1, JSON.stringify(hailed));
 const missed = await ask(`const stand = ${stand}; GLASS_FLOATS.forEach(([x, z]) => stand(x, z)); return GLASS_FLOATS.map((f, i) => Q.floats.has(i) ? null : i).filter((i) => i !== null);`);
 check('all 24 glass floats can be gathered', missed.length === 0, `missed ${JSON.stringify(missed)}`);
 const sail = await ask('const a = G.cart.livery; G.changeSail(); return [a, G.cart.livery];');
 check('a new sail is earned and changes', sail[0] !== sail[1], sail.join(' to '));
-const before = await ask('Q.save(G); return { opened: [...Q.opened], floats: Q.floats.size, freight: Q.freightDone, livery: Q.livery };');
+const before = await ask('Q.save(G); return { opened: [...Q.opened], floats: Q.floats.size, freight: Q.freightDone, livery: Q.livery, shells: Q.market.shells, fittings: Q.fittings, rumours: Q.rumours.size };');
 await game.send('Page.reload'); for (let i = 0; i < 80; i++) { await game.wait(300); if (await game.run("!!(window.whitewake && document.body && !document.getElementById('resume').hidden)").catch(() => false)) break; }
 await game.wait(600); await game.run("document.getElementById('resume').click()"); await game.wait(1200);
-const after = await ask('return { opened: [...Q.opened], floats: Q.floats.size, freight: Q.freightDone, livery: Q.livery };');
+const after = await ask('return { opened: [...Q.opened], floats: Q.floats.size, freight: Q.freightDone, livery: Q.livery, shells: Q.market.shells, fittings: Q.fittings, rumours: Q.rumours.size };');
 check('Continue voyage restores the save', JSON.stringify(before) === JSON.stringify(after), JSON.stringify(after));
 check('no page errors', game.errors.length === 0, game.errors.slice(0, 3).join(' | '));
 await game.close(); process.exit(results.every(Boolean) ? 0 : 1);

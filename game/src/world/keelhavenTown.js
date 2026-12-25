@@ -60,9 +60,9 @@ function buildKeelhaven(site) {
   site.stairs(-529.3, 446.2, 3.2, Math.atan2(10, 44), 0, 2.5, 6.4, PAINT.oak, SURFACE.wood); site.stairs(-559.5, 422, 3.4, Math.atan2(6, 62), 0, 2.6, 6.8, PAINT.oak, SURFACE.wood);
   cargoCrane(site, -557.2, 436, -1.9, 2.6); cargoCrane(site, -521, 482, 1.4, 2.7);
   for (const [x, z, yaw, len, hex, tilt] of [[-543, 446, 0.3, 9, PAINT.teal, 0.3], [-574, 436, -0.5, 11, PAINT.mustard, -0.28], [-512, 440, 2.4, 7, PAINT.coral, 0.36], [-592, 458, 1.2, 8, PAINT.indigo, 0.22], [-470, 476, 0.9, 6, PAINT.sage, -0.3], [-604, 440, 0.2, 13, PAINT.rust, 0.2]]) site.strandedBoat(x, z, yaw, len, hex, tilt);
-  for (const [x, z] of [[-566, 524], [-590, 520], [-590, 548], [-566, 546], [-546, 500], [-534, 486], [-557, 484], [-500, 462], [-516, 480]]) site.lampPost(x, z);
+  for (const [x, z] of [[-573, 515], [-590, 520], [-590, 548], [-566, 546], [-546, 500], [-534, 486], [-557, 484], [-500, 462], [-516, 480]]) site.lampPost(x, z);
   for (const [x, z] of [[-551, 520], [-549.8, 521.2], [-562, 531], [-595, 527], [-574, 548], [-539, 492], [-540, 493.4]]) site.crate(x, z, 0.75 + r() * 0.4);
-  for (const [x, z] of [[-553, 522], [-564, 533], [-588, 533], [-577, 526.4], [-536, 495], [-535, 493.8]]) site.barrel(x, z);
+  for (const [x, z] of [[-553, 522], [-564, 533], [-588, 533], [-592.5, 534],[-536, 495], [-535, 493.8]]) site.barrel(x, z);
   const h = site.ground(-575, 532); // strings of flags across the square
   const mast = [-576, h + 9, 533]; site.forge.paint(PAINT.oak, SURFACE.wood); site.forge.push(M4.translate(-576, h - 0.2, 533)).cylinder(0.2, 0.12, 9.4, 8).pop(); site.blockCircle(-576, 533, 0.3);
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2; site.bunting(mast, [-576 + Math.sin(a) * 22, h + 4.8, 533 + Math.cos(a) * 22]); }

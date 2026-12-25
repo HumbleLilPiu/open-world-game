@@ -17,7 +17,11 @@ Open `game/index.html` in desktop Chrome. There is nothing to install or build, 
 - Open the seven sluices in the order you like once Keelhaven's is running. Each one asks for something different: climb a stranded flagship, thread flag gates against the clock, ring three bells before the echo dies.
 - Every sluice sends water back for good. The salt turns to mirror, bleached coral regains its colour, reeds and wading birds return, and the cart rolls faster.
 - Undo all seven locks and the Headgate opens on nineteen winters of snowmelt.
-- Beside that: 24 glass floats, seven freight runs, a lighthouse with a basket hoist, two more sails to earn, and a record to beat through the Needles.
+- Choose your road on the chart. It works out up to three from where you stand, timed for the wind that is blowing: the red shell road, the quickest line over open salt, and a detour past glass floats.
+- Haul freight for shells. Twenty-one loads across seven yards, and the cargo decides the road: fragile hates knocks, fresh loses value by the second, heavy drags.
+- Spend the shells at Hob's cart shed on a topsail, broad wheels or copper shoes. Each makes different ground the fast ground.
+- Hail the six other crews on the Line. They know where things are.
+- Beside that: 24 glass floats, a lighthouse with a basket hoist, two more sails to earn, and a record to beat through the Needles.
 
 ## Controls
 
@@ -30,7 +34,9 @@ Open `game/index.html` in desktop Chrome. There is nothing to install or build, 
 | M | chart | chart |
 | F or right mouse | spyglass | spyglass |
 | R | whistle for the cart | |
-| G | take freight | take freight |
+| G | read the freight board | read the freight board |
+| H | hail a passing crew | hail a passing crew |
+| 1 2 3 | pick a load, a fitting or a road | pick a load, a fitting or a road |
 | L | | change sail |
 | N | sound on or off | sound on or off |
 
@@ -42,8 +48,8 @@ Plain JavaScript and WebGL2, written for this game: no engine, no libraries, no 
 | --- | --- |
 | `game/src/core` | vectors, noise, the mesh builder |
 | `game/src/world` | the atlas, terrain, returning water, every landmark, plants, sky |
-| `game/src/actors` | the wayfarer, the sail-cart, the people of the salt |
-| `game/src/play` | wind and sailing, walking, camera, quests |
+| `game/src/actors` | the wayfarer, the sail-cart, the people of the salt, townsfolk, other crews |
+| `game/src/play` | wind and sailing, walking, camera, quests, route planning, freight, cart fittings |
 | `game/src/render` | shaders, shadows, reflections, film grade |
 | `game/src/ui`, `game/src/audio` | chart, HUD, sound |
 | `tools` | plays the whole voyage in headless Chrome, and takes the screenshots |
