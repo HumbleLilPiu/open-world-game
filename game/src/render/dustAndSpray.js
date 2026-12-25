@@ -73,7 +73,7 @@ class DustAndSpray {
     });
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.rows.subarray(0, this.list.length * PUFF_FLOATS));
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    this.device.use(this.program, { uViewProj: frame.viewProj, uRight: frame.right, uUp: frame.up, uSunColor: frame.sky.uSunColor, uAmbientUp: frame.sky.uAmbientUp, uTime: frame.time });
+    this.device.use(this.program, { uNoiseTable: frame.noise, uViewProj: frame.viewProj, uRight: frame.right, uUp: frame.up, uSunColor: frame.sky.uSunColor, uAmbientUp: frame.sky.uAmbientUp, uTime: frame.time });
     gl.bindVertexArray(this.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.list.length);
     gl.depthMask(true); gl.disable(gl.BLEND);
   }

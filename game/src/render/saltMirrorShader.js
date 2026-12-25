@@ -10,13 +10,13 @@ const GROUND_FRAGMENT = `
 in vec3 vWorld,vNormal; out vec4 outColor;
 uniform float uMirror; uniform sampler2D uReflection; uniform vec2 uViewport; uniform vec4 uWind,uCart;
 ${GLSL_NOISE}${GLSL_ATMOSPHERE}${GLSL_SHADOW}${GLSL_LIGHTING}${GLSL_WATER_FIELD}
-// Distance to the nearest edge of a jittered cell pattern, plus a per-cell random value.
-vec2 saltCells(vec2 p){
-  vec2 n=floor(p),f=fract(p),mg,mr; float md=8.,id=0.;
+// Distance to the nearest edge of a jittered cell pattern, a per-cell random value, and the way to that edge.
+vec4 saltCells(vec2 p){
+  vec2 n=floor(p),f=fract(p),mg,mr,way=vec2(0.); float md=8.,id=0.;
   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 g=vec2(i,j),o=hash22(n+g)*.8+.1,r=g+o-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; id=hash12(n+g+7.1); } }
   md=8.;
-  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){ vec2 g=mg+vec2(i,j),o=hash22(n+g)*.8+.1,r=g+o-f; if(dot(mr-r,mr-r)>.0001) md=min(md,dot(.5*(mr+r),normalize(r-mr))); }
-  return vec2(md,id);
+  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){ vec2 g=mg+vec2(i,j),o=hash22(n+g)*.8+.1,r=g+o-f; vec2 gap=r-mr; float g2=dot(gap,gap); if(g2>.0001){ gap*=inversesqrt(g2); float e=dot(.5*(mr+r),gap); if(e<md){ md=e; way=gap; } } }
+  return vec4(md,id,way);
 }
 vec3 cliffColor(vec3 p){
   float bend=fbm2(p.xz*.012)*9.,y=p.y*.34+bend,band=noise2(vec2(y*1.5,2.)),lines=noise2(vec2(y*6.,5.));
@@ -33,12 +33,12 @@ void main(){
   // salt pavement with raised pink-white ridges
   vec3 salt=mix(vec3(.80,.755,.72),vec3(.86,.70,.655),smoothstep(.42,.72,broad)); salt=mix(salt,vec3(.70,.755,.735),smoothstep(.52,.3,broad)*.55);
   salt*=.88+.2*mid; float ridge=0.,sparkle=0.; vec3 bump=vec3(0.);
-  float nearCells=1.-smoothstep(70.,190.,dist);
+  float nearCells=uMirror>.5?0.:1.-smoothstep(70.,190.,dist); // the mirror image is too soft to show them
   if(nearCells>0.&&vWorld.y<2.5){
-    vec2 warp=xz+vec2(noise2(xz*.7),noise2(xz.yx*.7+9.))*.8; vec2 cell=saltCells(warp/2.7); float e=cell.x;
+    vec2 warp=xz+vec2(noise2(xz*.7),noise2(xz.yx*.7+9.))*.8; vec4 cell=saltCells(warp/2.7); float e=cell.x;
     ridge=(1.-smoothstep(.0,.13,e))*nearCells; float crack=(1.-smoothstep(.0,.022,e))*nearCells;
     salt=mix(salt*(.90+.16*cell.y),vec3(.93,.875,.85),ridge*.75); salt*=1.-.42*crack;
-    float ex=saltCells((warp+vec2(.14,0.))/2.7).x,ez=saltCells((warp+vec2(0.,.14))/2.7).x;
+    float ex=e-cell.z*.052,ez=e-cell.w*.052; // a step towards the edge shortens the distance to it
     bump=vec3(smoothstep(0.,.13,ex)-smoothstep(0.,.13,e),0.,smoothstep(0.,.13,ez)-smoothstep(0.,.13,e))*nearCells*.55;
     sparkle=step(.9975,hash12(floor(xz*34.)))*(1.-smoothstep(12.,45.,dist));
   }
@@ -58,7 +58,7 @@ void main(){
   // the Pilot's Line: crushed red shell with two wheel ruts
   float edge=(noise2(xz*1.3)-.5)*.22+(noise2(xz*5.)-.5)*.12; float road=smoothstep(.40,.58,mask.r+edge);
   vec3 shell=mix(vec3(.62,.135,.075),vec3(.80,.30,.18),noise2(xz*6.5))*(.78+.4*hash12(floor(xz*11.)));
-  float lane=(1.-mask.r)*12.8+(noise2(xz*.4)-.5)*.5,rut=exp(-pow((lane-1.75)*2.1,2.))*nearCells; shell*=1.-.30*rut; float crumb=(1.-smoothstep(14.,55.,dist))*step(.01,road); if(crumb>0.){ vec2 bit=saltCells(xz*2.6+noise2(xz*3.)*.4); shell=mix(shell,mix(shell*(.72+.5*bit.y),vec3(.93,.80,.70),step(.88,bit.y)*.6)*(.70+.30*smoothstep(.02,.16,bit.x)),crumb); } shell*=.80+.4*fbm2(xz*.55);
+  float lane=(1.-mask.r)*12.8+(noise2(xz*.4)-.5)*.5,rut=exp(-pow((lane-1.75)*2.1,2.))*nearCells; shell*=1.-.30*rut; float crumb=(1.-smoothstep(14.,55.,dist))*step(.01,road); if(crumb>0.){ vec4 bit=saltCells(xz*2.6+noise2(xz*3.)*.4); shell=mix(shell,mix(shell*(.72+.5*bit.y),vec3(.93,.80,.70),step(.88,bit.y)*.6)*(.70+.30*smoothstep(.02,.16,bit.x)),crumb); } shell*=.80+.4*fbm2(xz*.55);
   float worn=smoothstep(.80,.97,mask.r)*.22; c=mix(c,mix(shell,vec3(.80,.55,.46),worn),road*.90*flatness);
 
   // water: signed depth past the shoreline, broken up by noise

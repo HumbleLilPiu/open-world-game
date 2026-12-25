@@ -14,11 +14,12 @@ class MeshForge {
   constructor() {
     this.vertices = []; this.indices = []; this.count = 0;
     this.stack = [M4.identity()]; this.matrix = this.stack[0];
-    this.color = [1, 1, 1]; this.surface = 0; this.boneIndex = 0; this.swayAmount = 0; this.gloss = 0;
+    this.color = [1, 1, 1]; this.surface = 0; this.boneIndex = 0; this.swayAmount = 0; this.gloss = 0; this.thrift = 1; // below 1, round things get fewer sides: used for models seen from afar
   }
 
   // --- state -------------------------------------------------------------
   paint(hex, surface = this.surface, gloss = 0) { this.color = typeof hex === 'number' ? hexColor(hex) : hex; this.surface = surface; this.gloss = gloss; return this; }
+  sides(count) { return this.thrift < 1 ? Math.max(3, Math.round(count * this.thrift)) : count; }
   bone(index) { this.boneIndex = index; return this; }
   sway(amount) { this.swayAmount = amount; return this; }
   push(...mats) { this.matrix = M4.chain(this.matrix, ...mats); this.stack.push(this.matrix); return this; }
@@ -63,6 +64,7 @@ class MeshForge {
   }
   // Surface of revolution around Y. profile: [[radius, y], ...] from bottom to top.
   lathe(profile, segments = 16, wobble = null) {
+    segments = this.sides(segments);
     const rows = profile.length, base = this.count;
     let run = 0;
     for (let i = 0; i < rows; i++) {
@@ -93,6 +95,7 @@ class MeshForge {
     return this;
   }
   ellipsoid(rx, ry, rz, segments = 14, rows = 9) {
+    segments = this.sides(segments); rows = this.sides(rows);
     const base = this.count;
     for (let i = 0; i <= rows; i++) {
       const t = i / rows * Math.PI, sy = -Math.cos(t), sr = Math.sin(t);
@@ -109,6 +112,7 @@ class MeshForge {
   }
   // Tube swept along 3D points. radius may be a number or (t) => number.
   tube(points, radius, segments = 8, squash = 1) {
+    segments = this.sides(segments);
     const base = this.count, n = points.length, r = typeof radius === 'function' ? radius : () => radius;
     let side = null, run = 0;
     for (let i = 0; i < n; i++) {
@@ -244,4 +248,4 @@ class MeshForge {
   }
 }
 
-const forgeMesh = (device, draw) => { const forge = new MeshForge(); draw(forge); return forge.bake(device); };
+const forgeMesh = (device, draw, thrift = 1) => { const forge = new MeshForge(); forge.thrift = thrift; draw(forge); return forge.bake(device); };

@@ -6,8 +6,9 @@ const WORLD_SPAN = 2400, LAMP_SLOTS = 10;
 const GLSL_NOISE = `
 float hash12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec2 hash22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
-float noise2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y); }
+// Smooth value noise read from one small table: the texture unit does the blending between corners.
+uniform sampler2D uNoiseTable;
+float noise2(vec2 p){ vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return textureLod(uNoiseTable,(i+f+.5)/256.,0.).r; }
 float fbm2(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*noise2(p); p=mat2(1.62,1.18,-1.18,1.62)*p+7.3; a*=.5; } return s; }
 `;
 

@@ -7,7 +7,7 @@ class SeaRenderer {
   constructor(canvas) {
     this.canvas = canvas; this.device = new GlDevice(canvas); this.prop = createPropPrograms(this.device); this.land = createLandAndSkyPrograms(this.device);
     this.grade = new FilmGrade(this.device); this.puffs = new DustAndSpray(this.device); this.shadow = this.device.createShadowArray(SHADOW_SIZE, 3); this.identity = M4.identity(); this.renderScale = 1; this.restBones = new Float32Array(16 * BONE_SLOTS); this.width = 0; this.mirrorIsLive = true;
-    this.statics = []; this.chunks = [];
+    this.statics = []; this.chunks = []; this.noise = this.device.createNoiseTable(256);
   }
   resize(cssWidth, cssHeight, pixelRatio) {
     const outW = Math.max(16, Math.round(cssWidth * pixelRatio)), outH = Math.max(16, Math.round(cssHeight * pixelRatio)), w = Math.round(outW * this.renderScale) & ~1, h = Math.round(outH * this.renderScale) & ~1;
@@ -27,7 +27,7 @@ class SeaRenderer {
   drawProps(items, program, planes, eye, cut, onlyShadows) {
     const d = this.device; d.resetInstanceDefaults(); let grow = -1, skinned = -1, model = null; d.set({ uGrow: 0, uSkinned: 0, uModel: this.identity });
     this.eachVisible(items, planes, eye, (it) => {
-      const g = it.grow || 0, s = it.bones ? 1 : 0, m = it.model || this.identity; if (g !== grow) d.set({ uGrow: grow = g }); if (s !== skinned) d.set({ uSkinned: skinned = s }); if (s) d.set({ uBones: it.bones }); if (m !== model) d.set({ uModel: model = m }); d.draw(it.mesh);
+      const g = it.grow || 0, s = it.bones ? 1 : 0, m = it.model || this.identity; if (g !== grow) d.set({ uGrow: grow = g }); if (s !== skinned) d.set({ uSkinned: skinned = s }); if (s) d.set({ uBones: it.bones }); if (m !== model) d.set({ uModel: model = m }); d.draw(it.far && Math.hypot(it.at[0] - eye[0], it.at[2] - eye[2]) - it.radius > it.farFrom * cut ? it.far : it.mesh);
     }, cut, onlyShadows);
   }
   drawLand(planes, eye, coarse = 0) { for (const c of this.chunks) { if (!sphereInFrustum(planes, c.x, c.y, c.z, c.radius)) continue; const far = Math.hypot(c.x - eye[0], c.z - eye[2]) - 85, level = c.flat ? 0 : Math.min(c.levels.length - 1, (far > 520 ? 2 : far > 200 ? 1 : 0) + coarse); this.device.draw(c.levels[level]); } }
@@ -53,7 +53,7 @@ class SeaRenderer {
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
     const lamps = new Float32Array(LAMP_SLOTS * 4); frame.lamps.map((l) => [l, Math.hypot(l[0] - frame.focus[0], l[2] - frame.focus[2]) - l[3]]).sort((a, b) => a[1] - b[1]).slice(0, LAMP_SLOTS).forEach(([l], i) => lamps.set(l, i * 4));
-    const shared = { ...sky, ...field, uEye: camera.eye, uTime: time, uTimeV: time, uWind: wind, uLamps: lamps, uShadowMap: this.shadow, uShadowMatrix: packed, uShadowReach: SHADOW_REACH, uCart: frame.cart, uInverseViewProj: M4.invert(camera.viewProj), uRayEye: camera.eye };
+    const shared = { uNoiseTable: this.noise, ...sky, ...field, uEye: camera.eye, uTime: time, uTimeV: time, uWind: wind, uLamps: lamps, uShadowMap: this.shadow, uShadowMatrix: packed, uShadowReach: SHADOW_REACH, uCart: frame.cart, uInverseViewProj: M4.invert(camera.viewProj), uRayEye: camera.eye };
     // 2. the world seen in the brine
     const wetNearby = frame.mirrorWanted; if (wetNearby) {
       const flip = M4.scale(1, -1, 1), vp = M4.multiply(camera.viewProj, flip), eye = [camera.eye[0], -camera.eye[1], camera.eye[2]]; d.bindTarget(this.mirror); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -61,7 +61,7 @@ class SeaRenderer {
     }
     // 3. the world
     d.bindTarget(this.multi); gl.clear(gl.DEPTH_BUFFER_BIT); this.paintWorld(items, { ...shared, uViewProj: camera.viewProj, uMirror: 0, uReflection: this.mirror.color, uViewport: [this.width, this.height] }, frustumPlanes(camera.viewProj), camera.eye, 1, 0);
-    this.puffs.draw({ ...camera, sky, time }); d.resolve(this.multi, this.scene, true);
+    this.puffs.draw({ ...camera, sky, time, noise: this.noise }); d.resolve(this.multi, this.scene, true);
     // 4. film
     const sunAt = M4.project(camera.viewProj, V3.add(camera.eye, V3.scale(sky.uSunDir, 900))), front = sunAt[3] > 0, off = Math.max(Math.abs(sunAt[0]), Math.abs(sunAt[1]));
     this.grade.run(this.scene, { proj: camera.proj, inverseProj: M4.invert(camera.proj), sunUv: [sunAt[0] * 0.5 + 0.5, sunAt[1] * 0.5 + 0.5], sunVisible: front ? smoothstep(1.7, 0.7, off) * (1 - sky.uNight * 0.8) : 0, exposure: sky.exposure, time, night: sky.uNight, fade: frame.fade }, this.canvas);

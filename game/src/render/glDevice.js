@@ -110,6 +110,11 @@ class GlDevice {
     return { handle, target: gl.TEXTURE_2D, width, height };
   }
   createDataTexture(size, bytes) { const gl = this.gl; return this.createTexture(size, size, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, { data: bytes, mips: true }); }
+  // Random greys that repeat every `size` steps, so shaders can look noise up instead of working it out.
+  createNoiseTable(size) {
+    const gl = this.gl, random = seededRandom(4177), bytes = new Uint8Array(size * size); for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(random() * 256);
+    return this.createTexture(size, size, gl.R8, gl.RED, gl.UNSIGNED_BYTE, { data: bytes, wrap: gl.REPEAT });
+  }
   hdrTexture(w, h) { const gl = this.gl; return this.floatTargets ? this.createTexture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT) : this.createTexture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE); }
   depthTexture(w, h) { const gl = this.gl; return this.createTexture(w, h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, { filter: gl.NEAREST }); }
 
