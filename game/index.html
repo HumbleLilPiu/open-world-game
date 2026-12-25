@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whitewake</title>
+<meta name="description" content="An open world on the bed of a sea that walked away. Sail the salt, open seven sluices, bring the water home.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles/chartRoom.css">
+</head>
+<body class="title">
+<canvas id="sea"></canvas>
+<div id="glass"></div>
+<div id="hud">
+  <canvas id="compass" class="quiet" width="800" height="100"></canvas>
+  <section id="card" class="quiet"><div id="quest-place"></div><div id="quest-title"></div><div id="quest-clock" hidden></div><ul id="quest-steps"></ul><div id="freight" hidden><span id="freight-text"></span><b id="freight-clock"></b></div></section>
+  <section id="dial" class="quiet"><canvas id="minimap" width="330" height="330"></canvas><div id="region-name"></div><div id="region-kind-row"><span id="region-kind"></span> · <span id="clock"></span></div><div id="sluice-pips"></div></section>
+  <section id="sail" class="quiet"><canvas id="wind-dial" width="220" height="220"></canvas><div><div><span id="speed">0</span> <small>knots</small></div><div id="point-of-sail"></div><div id="drive-bar"><div id="drive"></div></div></div></section>
+  <div id="goal" class="quiet"><span id="goal-distance"></span></div>
+  <div id="prompt"><div id="prompt-hold"></div><kbd>E</kbd><span id="prompt-text"></span></div>
+  <div id="haul"><kbd>G</kbd><span id="haul-text"></span></div>
+  <div id="keys" class="quiet"><span class="walk">WASD walk · Shift run · Space jump</span><span class="ride">W sail · A D steer · S brake · L sails</span><br>M chart · F spyglass<span class="walk"> · R whistle for cart</span></div>
+  <div id="toasts"></div><div id="fanfare"></div><div id="arrival"></div>
+  <section id="speech"><div id="speech-face"></div><div><span id="speech-name"></span><span id="speech-role"></span><div id="speech-text"></div></div><div id="speech-more"></div></section>
+</div>
+<section id="chart"><canvas id="chart-canvas" width="1200" height="1200"></canvas><div><h2>The Dry Ambry</h2><p>The red road is the Pilot’s Line. It touches every sluice.</p><p>Click a landmark to steer for it. Blue-green is water that has come home; blue arrows show where the wind is blowing.</p><p>Reach across the wind for speed. Run before it for ease.</p><p><kbd>M</kbd> fold the chart</p></div></section>
+<section id="title"><h1>Whitewake</h1><p>Nineteen years ago the sea walked away in the night. You have your grandmother’s chart, a cart with a sail, and seven sluices to open. Go and bring it back.</p><div><button id="resume" hidden>Continue voyage</button><button id="start">Set out</button></div><footer>WASD move · mouse look · E use · M chart · F spyglass</footer></section>
+<div id="loading"><div><b>Whitewake</b><span id="loading-note">Unrolling the chart…</span></div></div>
+<script src="src/core/vectorMath.js"></script>
+<script src="src/core/seededNoise.js"></script>
+<script src="src/core/meshForge.js"></script>
+<script src="src/world/seaAtlas.js"></script>
+<script src="src/world/drySeaTerrain.js"></script>
+<script src="src/render/atmosphereGlsl.js"></script>
+<script src="src/world/sluiceWaters.js"></script>
+<script src="src/world/siteBuilder.js"></script>
+<script src="src/world/keelhavenTown.js"></script>
+<script src="src/world/seabedRuins.js"></script>
+<script src="src/world/coastWorks.js"></script>
+<script src="src/world/reefAndFlora.js"></script>
+<script src="src/world/skyLife.js"></script>
+<script src="src/world/storyProps.js"></script>
+<script src="src/actors/sailCart.js"></script>
+<script src="src/actors/wayfarer.js"></script>
+<script src="src/actors/saltFolk.js"></script>
+<script src="src/play/groundContact.js"></script>
+<script src="src/play/windAndSailing.js"></script>
+<script src="src/play/footTravel.js"></script>
+<script src="src/play/horizonCamera.js"></script>
+<script src="src/play/helmInput.js"></script>
+<script src="src/play/sluiceQuests.js"></script>
+<script src="src/play/stagedShots.js"></script>
+<script src="src/ui/chartPainter.js"></script>
+<script src="src/ui/pilotHud.js"></script>
+<script src="src/audio/windOrchestra.js"></script>
+<script src="src/render/glDevice.js"></script>
+<script src="src/render/propShader.js"></script>
+<script src="src/render/saltMirrorShader.js"></script>
+<script src="src/render/filmGrade.js"></script>
+<script src="src/render/dustAndSpray.js"></script>
+<script src="src/render/seaRenderer.js"></script>
+<script src="src/whitewake.js"></script>
+</body>
+</html>
