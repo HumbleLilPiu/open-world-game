@@ -99,6 +99,12 @@ const SKY_FRAGMENT = `
 in vec3 vRay; out vec4 outColor;
 ${GLSL_NOISE}${GLSL_ATMOSPHERE}
 uniform vec4 uWind; uniform vec3 uMoonDir;
+// Fair-weather cumulus standing along the horizon: how far inside a cloud this bearing and height lie.
+float cumulus(float bearing,float h){
+  float drift=uTime*.0016,x=bearing*2.2+drift,tower=noise2(vec2(x*1.25,4.))*.65+noise2(vec2(x*3.4,9.))*.35;
+  float puff=noise2(vec2(x*6.5,h*21.-drift*3.))*.55+noise2(vec2(x*15.,h*46.))*.30+noise2(vec2(x*34.,h*100.))*.15;
+  return .015+.36*pow(max(tower-.20,0.),1.45)-abs(h-.035)*(h<.035?1.9:.92)+(puff-.5)*.105;
+}
 float cloudShape(vec2 p){ float a=fbm2(p),b=fbm2(p*2.7+a*1.4+3.); return a*.68+b*.32; }
 void main(){
   vec3 d=normalize(vRay); vec3 c=skyGradient(d); float s=max(dot(d,uSunDir),0.);
@@ -109,6 +115,12 @@ void main(){
     float band=exp(-pow(dot(d,normalize(vec3(.55,.35,-.75))),2.)*14.); c+=band*fbm2(d.xz*6.+d.y*3.)*vec3(.16,.17,.30)*uNight*.8;
     float m=dot(d,uMoonDir); c+=smoothstep(.9993,.99945,m)*vec3(1.,.95,.84)*1.6*uNight+pow(max(m,0.),220.)*vec3(.35,.42,.6)*.5*uNight;
   }
+  if(d.y>.0){
+    float bearing=atan(d.x,-d.z),side=sign(uSunDir.x*d.z-uSunDir.z*d.x),body=cumulus(bearing,d.y); // the seam lies due south and is faded away
+    float cover=smoothstep(.0,.020,body)*smoothstep(3.10,2.85,abs(bearing))*smoothstep(.0,.03,d.y)*(1.-uNight*.7);
+    if(cover>.0){ float toward=cumulus(bearing+side*.028,d.y+.016),lit=clamp(.62+(body-toward)*13.+d.y*.9,0.,1.);
+      vec3 low=mix(uZenith*.45+uHorizon*.42,uHorizon,.35),high=uSunColor*.40+uAmbientUp*.62+uGlow*pow(s,6.)*.6; vec3 heap=mix(low,high,lit); c=mix(c,mix(heap,skyGradient(d),exp(-d.y*17.)*.80),cover*.94); }
+  }
   if(d.y>.012){
     vec2 p=d.xz/(d.y+.10)*.62+uWind.xy*uTime*.0035; float body=cloudShape(p),toward=cloudShape(p+uSunDir.xz*.09);
     float streak=fbm2(vec2(dot(p,vec2(.8,.6))*.55,dot(p,vec2(-.6,.8))*3.1)+11.);
@@ -117,7 +129,7 @@ void main(){
     vec3 cloud=mix(shade,bright,lit); float fade=smoothstep(.012,.16,d.y);
     c=mix(c,cloud,cover*fade); c=mix(c,bright,wisp*fade*(1.-cover)*.6);
   }
-  outColor=vec4(c,1.);
+  outColor=vec4(stormOver(c,d,9000.),1.);
 }`;
 
 function createLandAndSkyPrograms(device) {

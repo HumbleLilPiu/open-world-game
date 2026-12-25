@@ -53,7 +53,7 @@ class SeaRenderer {
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
     const lamps = new Float32Array(LAMP_SLOTS * 4); frame.lamps.map((l) => [l, Math.hypot(l[0] - frame.focus[0], l[2] - frame.focus[2]) - l[3]]).sort((a, b) => a[1] - b[1]).slice(0, LAMP_SLOTS).forEach(([l], i) => lamps.set(l, i * 4));
-    const shared = { uNoiseTable: this.noise, ...sky, ...field, uEye: camera.eye, uTime: time, uTimeV: time, uWind: wind, uLamps: lamps, uShadowMap: this.shadow, uShadowMatrix: packed, uShadowReach: SHADOW_REACH, uCart: frame.cart, uInverseViewProj: M4.invert(camera.viewProj), uRayEye: camera.eye };
+    const shared = { uNoiseTable: this.noise, ...sky, ...field, uEye: camera.eye, uTime: time, uTimeV: time, uWind: wind, uLamps: lamps, uShadowMap: this.shadow, uShadowMatrix: packed, uShadowReach: SHADOW_REACH, uCart: frame.cart, uStorm: frame.storm, uInverseViewProj: M4.invert(camera.viewProj), uRayEye: camera.eye };
     // 2. the world seen in the brine
     const wetNearby = frame.mirrorWanted; if (wetNearby) {
       const flip = M4.scale(1, -1, 1), vp = M4.multiply(camera.viewProj, flip), eye = [camera.eye[0], -camera.eye[1], camera.eye[2]]; d.bindTarget(this.mirror); gl.clear(gl.DEPTH_BUFFER_BIT);

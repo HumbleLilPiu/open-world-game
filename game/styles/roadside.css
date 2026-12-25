@@ -1,0 +1,26 @@
+/* Signs read from the saddle: landmark names on the horizon and the three roads on offer. */
+#sights { position: absolute; inset: 0; }
+.sight { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; opacity: 0; transition: opacity .35s; line-height: 1.05; padding-bottom: calc(var(--u) * 1.5); text-shadow: 0 0 3px #1d1214, 0 1px 3px #1d1214, 0 0 9px #1d1214aa; }
+.sight b { display: block; font-size: calc(var(--u) * 1.7); }
+.sight span { font-size: calc(var(--u) * 1.3); }
+.sight::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 2px; height: calc(var(--u) * 1.3); margin-left: -1px; background: var(--cream); box-shadow: 0 0 3px #1d1214; }
+#goal b { display: block; font-size: calc(var(--u) * 1.7); line-height: 1.05; } #goal { padding-bottom: calc(var(--u) * .2); text-shadow: 0 0 3px #1d1214, 0 1px 3px #1d1214, 0 0 9px #1d1214aa; }
+.sight.home b { color: #a9f0e4; }
+.sight.storm b { color: #ffe2b0; font-size: calc(var(--u) * 2); }
+
+#roads { position: absolute; left: calc(var(--u) * 1.6); top: calc(var(--u) * 19.4); width: calc(var(--u) * 23.5); list-style: none; padding: 0; display: none; gap: calc(var(--u) * .45); }
+#roads.show { display: grid; }
+#roads li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(var(--u) * .8); padding: calc(var(--u) * .32) calc(var(--u) * .9) calc(var(--u) * .32) calc(var(--u) * .4); color: var(--ink); background: #f6e9cad9; border-left: calc(var(--u) * .55) solid var(--ink-line); border-radius: calc(var(--u) * .4); box-shadow: 0 2px 6px #0005; }
+#roads li.chosen { background: #fff3d8; outline: calc(var(--u) * .3) solid var(--gold); }
+#roads kbd { background: var(--ink-line); font-size: calc(var(--u) * 1.45); min-width: calc(var(--u) * 2.3); padding: calc(var(--u) * .4); }
+#roads span { font-size: calc(var(--u) * 1.5); font-weight: 700; line-height: 1.05; }
+#roads i { display: block; font-size: calc(var(--u) * 1.22); font-weight: 400; }
+#roads b { font-size: calc(var(--u) * 1.75); font-variant-numeric: tabular-nums; }
+#roads b.best { color: #1f7a55; }
+
+/* The dial's readings sit on ink, so they hold over white salt. */
+#dial > div:first-of-type { margin-top: calc(var(--u) * .35); }
+#pip-row, #shells { width: max-content; margin-left: auto; margin-right: auto; }
+#region-name, #region-kind, #clock, #shells { text-shadow: 0 0 3px #1d1214, 0 1px 3px #1d1214, 0 0 8px #1d1214; }
+#keys { padding: calc(var(--u) * .5) calc(var(--u) * 1); background: #2a1c1a99; border-radius: calc(var(--u) * .6); line-height: 1.3; opacity: 1; }
+#dial::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: calc(var(--u) * -.5); top: calc(var(--u) * 14); background: linear-gradient(#2a1c1a00, #2a1c1aa6 26%); border-radius: 0 0 calc(var(--u) * 1.4) calc(var(--u) * 1.4); }

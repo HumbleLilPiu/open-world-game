@@ -3,7 +3,7 @@
 
 const CARGO_KINDS = {
   plain: { label: 'Steady', rule: 'No fuss. Just be on time.', pay: 1 },
-  fragile: { label: 'Fragile', rule: 'Every hard knock costs a quarter.', pay: 1.5 },
+  fragile: { label: 'Fragile', rule: 'Knocks and salt storms chip away the pay.', pay: 1.5 },
   fresh: { label: 'Fresh', rule: 'Pay melts with every second.', pay: 1.7 },
   heavy: { label: 'Heavy', rule: 'The Magpie drags. Pick your wind.', pay: 1.6 },
 };
@@ -33,10 +33,11 @@ class FreightMarket {
   drag() { return this.load && this.load.job.kind === 'heavy' ? 0.82 : 1; }
 
   // Runs the clock, spoils what spoils, breaks what breaks. Returns 'delivered', 'late', 'cracked' or nothing.
-  carry(dt, x, z, knock) {
+  carry(dt, x, z, knock, scour = 0) {
     const f = this.load; if (!f) return null; const [px, pz] = FREIGHT_YARDS[f.job.to]; f.left -= dt; if (f.job.kind === 'fresh') f.worth = Math.max(f.job.pay * 0.3, f.worth - f.job.pay * 0.7 * dt / f.job.seconds);
     if (Math.hypot(px - x, pz - z) < 9) { const paid = Math.max(1, Math.round(f.worth)); this.shells += paid; this.delivered++; this.load = null; this.lastPaid = paid; return 'delivered'; }
     if (f.left <= 0) { this.load = null; return 'late'; }
+    if (f.job.kind === 'fragile' && scour > 0.3) f.worth = Math.max(f.job.pay * 0.3, f.worth - f.job.pay * 0.03 * scour * dt);
     if (f.job.kind === 'fragile' && knock) { f.worth *= 0.75; return 'cracked'; } return null;
   }
 }

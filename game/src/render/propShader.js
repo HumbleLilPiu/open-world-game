@@ -21,7 +21,8 @@ void main(){
   p=uModel*p; n=mat3(uModel)*n;
   vec3 origin=vec3(iRow0.w,iRow1.w,iRow2.w);
   float life=1.;
-  if(uGrow>.5){ life=waterField(origin.xz).y; if(uGrow>1.5) p.xyz*=smoothstep(iTint.w*.5,iTint.w*.5+.45,life); }
+  if(uGrow>2.5) p.xyz*=1.-step(.22,iTint.w)*smoothstep(-.015,.03,waterField(origin.xz).x); // dry-land scrub drowns when the sea comes home
+  else if(uGrow>.5){ life=waterField(origin.xz).y; if(uGrow>1.5) p.xyz*=smoothstep(iTint.w*.5,iTint.w*.5+.45,life); }
   vec3 w=vec3(dot(iRow0,p),dot(iRow1,p),dot(iRow2,p));
   n=vec3(dot(iRow0.xyz,n),dot(iRow1.xyz,n),dot(iRow2.xyz,n));
   float sway=aMisc.z/255.;
@@ -84,7 +85,7 @@ void main(){
   } else if(vSurface==16){ // snow range, seen through miles of air
     float crag=fbm2(vWorld.xz*.013+vWorld.y*.01),snow=smoothstep(-.04,.10,(vWorld.y-300.)/560.+(crag-.5)*.55+(n.y-.55)*.35);
     vec3 rock=mix(vec3(.23,.17,.22),vec3(.42,.27,.24),crag); c=mix(rock,vec3(.93,.94,.98),snow); vec3 lit=c*(uSunColor*max(dot(n,uSunDir),0.)*.85+mix(uAmbientDown,uAmbientUp,.75));
-    vec3 far=normalize(vWorld-uEye); float veil=mix(.84,.50,smoothstep(40.,430.,vWorld.y)); outColor=vec4(mix(lit,skyGradient(vec3(far.x,max(far.y,.05),far.z)),veil),1.); return;
+    vec3 far=normalize(vWorld-uEye); float veil=mix(.84,.50,smoothstep(40.,430.,vWorld.y)); outColor=vec4(stormOver(mix(lit,skyGradient(vec3(far.x,max(far.y,.05),far.z)),veil),far,9000.),1.); return;
   } else { c*=.88+.2*fbm2(vLocal.xz*2.+vLocal.y*1.7); }
   float shadow=sunShadow(vWorld,n);
   vec3 color=litSurface(c,n,view,shadow,gloss,metal,wrap,vWorld);

@@ -3,6 +3,8 @@
 
 const el = (id) => document.getElementById(id);
 
+const landmarkOfSluice = (i) => LANDMARKS.find((l) => l.sluice === i), shortName = (id) => landmarkById[id].name.replace('The ', '').replace(/ of .*/, '');
+
 // A little inked portrait built from a wardrobe entry.
 function portraitSvg(look) {
   const hex = (v) => '#' + v.toString(16).padStart(6, '0'), hat = look.hat === 'brim' ? `<ellipse cx="50" cy="35" rx="37" ry="8" fill="${hex(look.hatColor)}"/><path d="M31 35Q32 13 50 13T69 35Z" fill="${hex(look.hatColor)}"/><path d="M31 33Q50 39 69 33L69 28Q50 34 31 28Z" fill="${hex(look.scarf)}"/>` : look.hat === 'captain' ? `<path d="M26 27Q50 5 74 27L68 36Q50 30 32 36Z" fill="${hex(look.hatColor)}"/><path d="M31 36Q50 29 69 36Q50 43 31 36Z" fill="#1d1a1c"/><circle cx="50" cy="25" r="4.5" fill="#dda235"/>` : look.hat === 'wrap' ? `<path d="M29 37Q27 15 50 14T71 37Q50 25 29 37Z" fill="${hex(look.hatColor)}"/><path d="M31 27Q50 16 70 29" stroke="#0003" stroke-width="3" fill="none"/>` : `<path d="M29 43Q26 18 50 17T71 43Q62 28 50 29T29 43Z" fill="${hex(look.hair)}"/>`;
@@ -10,17 +12,17 @@ function portraitSvg(look) {
 }
 
 class PilotHud {
-  constructor(chart) { this.chart = chart; this.mini = el('minimap'); this.full = el('chart-canvas'); this.compass = el('compass'); this.windDial = el('wind-dial'); this.cardKey = ''; this.regionNow = ''; this.toasts = []; this.speech = null; this.chartOpen = false; this.dialClock = 0; this.board = new NoticeBoard(); }
+  constructor(chart) { this.chart = chart; this.mini = el('minimap'); this.full = el('chart-canvas'); this.compass = el('compass'); this.windDial = el('wind-dial'); this.cardKey = ''; this.regionNow = ''; this.toasts = []; this.speech = null; this.chartOpen = false; this.dialClock = 0; this.board = new NoticeBoard(); this.signs = new RoadsideSigns(); }
   update(dt, world) {
     this.dialClock += dt; if (this.dialClock > 0.05) { this.dialClock = 0; this.chart.drawDial(this.mini, world); this.drawCompass(world); this.drawWind(world); if (this.chartOpen) this.chart.drawFull(this.full, world); }
-    this.updateCard(world); this.updatePrompt(world); this.updateHaul(world); this.updateGoal(world); this.updateSpeech(dt); for (const n of world.quests.news.splice(0)) this.toast(n, world);
+    this.updateCard(world); this.updatePrompt(world); this.updateHaul(world); this.updateGoal(world); this.signs.update(world, dt); this.updateSpeech(dt); for (const n of world.quests.news.splice(0)) this.toast(n, world);
     const r = regionAt(world.at[0], world.at[1]); if (r.name !== this.regionNow) { this.regionNow = r.name; el('region-name').textContent = r.name; el('region-kind').textContent = r.kind; const banner = el('arrival'); if (r.landmark && !world.staged) { banner.innerHTML = `<b>${r.name}</b><i>${r.landmark.lore}</i>`; banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show'); } }
     const h = Math.floor(world.hour), m = Math.floor((world.hour % 1) * 6) * 10; el('clock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; el('sluice-pips').innerHTML = [0, 1, 2, 3, 4, 5, 6].map((i) => `<i class="${world.quests.opened.has(i) ? 'on' : ''}"></i>`).join('');
     document.body.classList.toggle('riding', world.riding); document.body.classList.toggle('talking', !!this.speech || this.board.open); const purse = String(world.quests.market.shells); if (this.purse !== purse) { this.purse = purse; el('shells').innerHTML = SHELL_MARK + purse; } document.body.classList.toggle('glass', world.camera.spyglass > 0.5); document.body.classList.toggle('scene', !!world.camera.shot && !world.staged);
     if (world.riding) { el('speed').textContent = Math.round(Math.abs(world.cart.speed) * 1.94); el('point-of-sail').textContent = pointOfSail(world.sailing.off); el('drive').style.width = `${sailDrive(world.sailing.off) * 100}%`; }
   }
   updateCard(world) {
-    const c = world.quests.card(world), f = world.quests.freight, key = JSON.stringify([c.title, c.place, c.steps, f && f.job.cargo]); if (key !== this.cardKey) { this.cardKey = key; el('quest-title').textContent = c.title; el('quest-place').textContent = c.place; el('quest-steps').innerHTML = c.steps.map((s, i) => `<li class="${s.done ? 'done' : c.steps.findIndex((q) => !q.done) === i ? 'now' : ''}">${s.text}</li>`).join(''); el('freight').hidden = !f; if (f) el('freight-text').textContent = `${f.job.cargo} → ${landmarkById[f.job.to].name.replace('The ', '')}`; }
+    const c = world.quests.card(world), f = world.quests.freight, key = JSON.stringify([c.title, c.place, c.steps, f && f.job.cargo]); if (key !== this.cardKey) { this.cardKey = key; el('quest-title').textContent = c.title; el('quest-place').textContent = c.place; el('quest-steps').innerHTML = c.steps.map((s, i) => `<li class="${s.done ? 'done' : c.steps.findIndex((q) => !q.done) === i ? 'now' : ''}">${s.text}</li>`).join(''); el('freight').hidden = !f; if (f) el('freight-text').textContent = `${f.job.cargo} → ${shortName(f.job.to)}`; }
     if (f) el('freight-clock').innerHTML = `${SHELL_MARK}${Math.round(f.worth)} · ${clockText(Math.ceil(f.left))}`; const clock = el('quest-clock'); clock.hidden = !c.clock; if (c.clock) clock.textContent = c.clock.toFixed(1);
   }
   updatePrompt(world) { const p = el('prompt'), o = world.offer, show = o && !this.speech && !this.chartOpen && !this.board.open && !world.camera.shot; p.classList.toggle('show', !!show); if (show) { if (el('prompt-text').textContent !== o.label) el('prompt-text').textContent = o.label; el('prompt-hold').style.width = `${(o.hold ? world.quests.crank : 0) * 100}%`; } }
@@ -28,7 +30,8 @@ class PilotHud {
     const p = el('haul'), label = world.haul ? world.haul.label : world.passing ? `Hail ${world.passing.name}` : '', show = label && !this.speech && !this.chartOpen && !this.board.open && !world.camera.shot; p.classList.toggle('show', !!show); if (show && el('haul-text').textContent !== label) { el('haul-text').textContent = label; el('haul-key').textContent = world.haul ? 'G' : 'H'; }
   }
   updateGoal(world) { // diamond in the world with its distance, clamped to the screen edge
-    const g = world.quests.goal(world), m = el('goal'); if (!g || (world.camera.shot && !world.staged)) { m.style.opacity = 0; return; } const y = world.contact.terrain.heightAt(g[0], g[1]) * (g[2] > 6 ? 0 : 1) + g[2], q = M4.project(world.view.viewProj, [g[0], Math.max(y, g[2]), g[1]]), d = Math.hypot(g[0] - world.at[0], g[1] - world.at[1]); let x = q[0], v = q[1]; if (q[3] < 0) { x = -x; v = -0.8; if (Math.abs(x) < 1) x = Math.sign(x || 1); } x = clamp(x, -0.93, 0.93); v = clamp(v, -0.72, 0.74); if (x > 0.56 && v > 0) { if (x - 0.56 < v) x = 0.56; else v = 0; } if (x < -0.42 && v > 0.48) v = 0.48;
+    const g = world.quests.goal(world), m = el('goal'); if (!g || (world.camera.shot && !world.staged)) { m.style.opacity = 0; return; } const y = world.contact.terrain.heightAt(g[0], g[1]) * (g[2] > 6 ? 0 : 1) + g[2], q = M4.project(world.view.viewProj, [g[0], Math.max(y, g[2]), g[1]]), d = Math.hypot(g[0] - world.at[0], g[1] - world.at[1]); let x = q[0], v = q[1]; if (q[3] < 0) { x = -x; v = -0.8; if (Math.abs(x) < 1) x = Math.sign(x || 1); } x = clamp(x, -0.93, 0.93); v = clamp(v, -0.72, 0.74); if (x > 0.44 && v > 0) { if (x - 0.44 < v) x = 0.44; else v = 0; } if (x < -0.42 && v > 0.48) v = 0.48;
+    const bound = d < 120 ? '' : world.quests.freight ? landmarkById[world.quests.freight.job.to].name : landmarkOfSluice(world.quests.current()).name; if (this.boundFor !== bound) el('goal-name').textContent = this.boundFor = bound;
     m.style.opacity = d < 4 ? 0.25 : 1; m.style.left = `${(x * 0.5 + 0.5) * 100}%`; m.style.top = `${(0.5 - v * 0.5) * 100}%`; el('goal-distance').textContent = d > 950 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d / 5) * 5} m`;
   }
   drawCompass(world) {
@@ -51,7 +54,7 @@ class PilotHud {
   }
   // Up to three roads to the same place, each with its price in time.
   listRoutes(world) {
-    const quickest = Math.min(...world.planner.options.map((r) => r.seconds)); el('routes').innerHTML = world.planner.options.map((r, i) => `<li style="--ink-line:${r.color}" class="${world.planner.chosen && world.planner.chosen.id === r.id ? 'chosen' : ''}"><kbd>${i + 1}</kbd><b>${r.name}</b><strong class="${r.seconds === quickest ? 'best' : ''}">${clockText(r.seconds)}</strong><span>${r.finds ? `Passes ${r.finds} glass float${r.finds > 1 ? 's' : ''}.` : r.note} ${(r.metres / 1000).toFixed(1)} km</span></li>`).join(''); this.dialClock = 1;
+    const quickest = Math.min(...world.planner.options.map((r) => r.seconds)); el('routes').innerHTML = world.planner.options.map((r, i) => `<li style="--ink-line:${r.color}" class="${world.planner.chosen && world.planner.chosen.id === r.id ? 'chosen' : ''}"><kbd>${i + 1}</kbd><b>${r.name}</b><strong class="${r.seconds === quickest ? 'best' : ''}">${clockText(r.seconds)}</strong><span>${r.storm ? 'Through the storm: fast, blind.' : r.finds ? `Passes ${r.finds} glass float${r.finds > 1 ? 's' : ''}.` : r.note} ${(r.metres / 1000).toFixed(1)} km</span></li>`).join(''); this.dialClock = 1;
   }
   toggleChart(open = !this.chartOpen, world = window.whitewake) {
     if (open) { this.listSluices(world); world.planner.propose(world); this.listRoutes(world); } this.chartOpen = open; el('chart').classList.toggle('show', open); this.dialClock = 1; }

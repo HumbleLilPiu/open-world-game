@@ -26,7 +26,7 @@ class RoutePlanner {
   paceOver(x, z, heading, trip) {
     if (!trip.riding) return WALK_PACE;
     const wet = this.waters.depthAt(x, z) > 0.004, road = this.cells[this.cellAt(x, z)].road;
-    return TOP_SPEED * 0.92 * sailDrive(angleDelta(trip.wind.heading, heading)) * trip.wind.strength * groundPace(wet, road, trip.fittings);
+    return TOP_SPEED * 0.92 * sailDrive(angleDelta(trip.wind.heading, heading)) * trip.wind.strength * trip.storm.gustAt(x, z) * groundPace(wet, road, trip.fittings);
   }
   secondsAlong(path, trip) {
     let total = 0; for (let i = 1; i < path.length; i++) { const [ax, az] = path[i - 1], [bx, bz] = path[i]; total += Math.hypot(bx - ax, bz - az) / this.paceOver((ax + bx) / 2, (az + bz) / 2, headingTo(ax, az, bx, bz), trip); } return total;
@@ -66,10 +66,10 @@ class RoutePlanner {
   // The cards shown beside the chart, for wherever the story points next.
   propose(world) {
     const goal = world.quests.goal(world); this.options = []; if (!goal) return this.options; if (!this.cells) this.survey();
-    const from = [world.at[0], world.at[1]], to = [goal[0], goal[1]], trip = { wind: world.wind, riding: world.riding || Math.hypot(world.cart.x - from[0], world.cart.z - from[1]) < 60, fittings: world.quests.fittings }; if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 90) return this.options;
+    const from = [world.at[0], world.at[1]], to = [goal[0], goal[1]], trip = { wind: world.wind, storm: world.storm, riding: world.riding || Math.hypot(world.cart.x - from[0], world.cart.z - from[1]) < 60, fittings: world.quests.fittings }; if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 90) return this.options;
     const finds = this.floatsNear(from, to, world.quests), stops = [from, ...finds, to], legs = stops.slice(1).map((p, i) => this.tauten(this.search(stops[i], p, trip), trip));
     const paths = [this.hugRoad(this.search(from, to, trip, 9)), legs.length > 1 ? this.tauten(this.search(from, to, trip), trip) : legs[0], legs.length > 1 ? legs.flatMap((leg, i) => (i ? leg.slice(1) : leg)) : null];
-    this.options = ROUTE_STYLES.map((style, i) => paths[i] && { ...style, path: paths[i], seconds: this.secondsAlong(paths[i], trip), metres: pathLength(paths[i]), finds: i === 2 ? finds.length : 0, to }).filter(Boolean); return this.options;
+    this.options = ROUTE_STYLES.map((style, i) => paths[i] && { ...style, path: paths[i], seconds: this.secondsAlong(paths[i], trip), metres: pathLength(paths[i]), finds: i === 2 ? finds.length : 0, storm: world.storm.crosses(paths[i]), to }).filter(Boolean); return this.options;
   }
   choose(index) { const pick = this.options[index]; if (!pick) return null; this.chosen = this.chosen && this.chosen.id === pick.id ? null : { ...pick, passed: 0 }; return this.chosen; }
 

@@ -26,7 +26,7 @@ class StoryProps {
     this.crate = make((f) => { f.paint(PAINT.pale, SURFACE.wood).box(0.95, 0.85, 0.95); f.paint(PAINT.teal, SURFACE.paint); f.push(M4.translate(0, 0.32, 0)).box(1.0, 0.2, 1.0).pop(); }); this.basket = make((f) => { f.paint(PAINT.pale, SURFACE.rope).lathe([[1.2, 0], [1.35, 0.5], [1.35, 1.0], [1.25, 1.0], [1.2, 0.15], [0.02, 0.12]], 18); f.paint(PAINT.tar, SURFACE.rope); for (let i = 0; i < 4; i++) f.beam([Math.sin(i * 1.57) * 1.3, 1, Math.cos(i * 1.57) * 1.3], [0, 4.2, 0], 0.05); });
     this.pennant = make((f) => { f.paint(PAINT.pale, SURFACE.wood).cylinder(0.055, 0.035, 3.4, 6); f.surface = SURFACE.cloth; f.sheet((u, v) => [(0.5 - v) * 0.95 * (1 - u), 2.9 + (0.5 - v) * 0.1, u * 2.1], 8, 4, (u) => u * 0.5, (u) => hexColor(Math.floor(u * 4) % 2 ? 0xf3e6cb : 0x1f6f86)); f.sheet((u, v) => [Math.sin(u * 5) * 0.1, 3.3 - v * 0.95 * (1 - u), u * 2.1], 8, 4, (u) => u * 0.6, (u) => hexColor(Math.floor(u * 4) % 2 ? 0xf3e6cb : 0x1f6f86)); });
     this.signal = make((f) => { f.paint(0xffd26a, SURFACE.lamp).lathe([[0.02, 0], [0.34, 0.5], [0.02, 0.95]], 4); });
-    this.hoistLift = 0; this.floodOpen = 0; this.marker = null; this.yardCrates = Object.values(FREIGHT_YARDS);
+    this.find = make(shapeStormFind); this.hoistLift = 0; this.floodOpen = 0; this.marker = null; this.yardCrates = Object.values(FREIGHT_YARDS);
   }
   // A signal kite flies over every landmark so it can be steered for from across the salt.
   shapeKite(f, hue) {
@@ -36,7 +36,7 @@ class StoryProps {
   update(dt, story, wind, time) {
     for (const w of this.wheels) if (story.opened.has(w.landmark.sluice)) w.turn = Math.min(TAU * 3, w.turn + dt * 2.6); for (const v of this.vanes) v.shown = dampAngle(v.shown ?? v.yaw, v.yaw, 6, dt); for (const b of this.bells) b.glow = Math.max(0, b.glow - dt * 0.9); this.floodOpen = story.opened.has(7) ? Math.min(1, this.floodOpen + dt * 0.3) : 0; this.time = time; this.wind = wind;
   }
-  drawables(story, eye) {
+  drawables(story, eye, finds) {
     const list = [], add = (mesh, model, r = 3, extra) => list.push({ mesh, model, at: [model[12], model[13], model[14]], radius: r, reach: 420, ...extra }), t = this.time || 0, near = (x, z, d) => Math.hypot(x - eye[0], z - eye[2]) < d, bob = Math.sin(t * 2.2) * 0.12, gy = (x, z) => this.terrain.heightAt(x, z);
     for (const w of this.wheels) add(this.wheelMesh, M4.chain(M4.place(...w.at, w.yaw), M4.rotateZ(w.turn + (story.cranking === w.landmark.sluice ? story.crank * 5 : 0))), 2);
     for (const { l, mesh } of this.kites) { if (l.sluice >= 0 && story.opened.has(l.sluice)) continue; const h = (l.id === 'candle' ? 74 : l.id === 'headgate' ? 74 : l.id === 'windcomb' ? 60 : 44) + Math.sin(t * 0.5 + l.x) * 2.5, sx = l.sluiceAt ? l.sluiceAt[0] : l.x, sz = l.sluiceAt ? l.sluiceAt[1] : l.z, away = Math.hypot(sx - eye[0], sz - eye[2]), s = 0.9 + saturate(away / 700) * 1.3; add(mesh, M4.chain(M4.place(sx + this.wind.x * 12, h, sz + this.wind.z * 12, Math.atan2(eye[0] - sx, eye[2] - sz) * 0.999, s), M4.rotateZ(Math.sin(t * 0.8 + l.z) * 0.18), M4.rotateX(-0.25)), 24, { reach: 1700, shadows: false }); }
@@ -47,6 +47,7 @@ class StoryProps {
     GLASS_FLOATS.forEach(([x, z], i) => { if (!story.floats.has(i) && near(x, z, 260)) add(this.float, M4.place(x, gy(x, z) + 0.75 + Math.sin(t * 1.6 + i) * 0.1, z, t * 0.6 + i), 1); });
     for (let i = 0; i < 7; i++) { const p = lockMedallion(i), m = M4.place(...p); add(this.medal, m, 2, { reach: 900 }); if (story.opened.has(i)) add(this.medalLit, m, 2, { reach: 1200, shadows: false }); } if (this.floodOpen > 0.02) list.push({ mesh: this.torrent, at: [DOOR.x, 20, DOOR.z + 12], radius: 80, shadows: false });
     for (const c of this.yardCrates) add(this.crate, M4.place(c[0], gy(c[0], c[1]), c[1], 0.4), 2); const h = this.hoistLift, fy = gy(...HOIST.foot), ty = gy(...HOIST.top); add(this.basket, M4.place(lerp(HOIST.foot[0], HOIST.top[0], smoothstep(0.75, 1, h)), lerp(fy, ty, smoothstep(0, 0.85, h)), lerp(HOIST.foot[1], HOIST.top[1], smoothstep(0.75, 1, h))), 5);
+    for (const c of finds) if (!c.taken) add(this.find, M4.place(c.x, gy(c.x, c.z), c.z, c.turn), 2);
     if (this.marker) add(this.signal, M4.place(this.marker[0], this.marker[1] + bob * 1.5, this.marker[2], t * 1.5), 2, { shadows: false }); return list;
   }
 }

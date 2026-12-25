@@ -9,7 +9,7 @@ body.title #hud, body.scene #hud .quiet { opacity: 0; }
 
 #compass { position: absolute; top: calc(var(--u) * 1.1); left: 50%; transform: translateX(-50%); width: calc(var(--u) * 40); height: calc(var(--u) * 5); filter: drop-shadow(0 1px 2px #000a); }
 
-#card { position: absolute; top: calc(var(--u) * 1.6); left: calc(var(--u) * 1.6); width: calc(var(--u) * 26); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.4) calc(var(--u) * 1.2); color: var(--ink); background: linear-gradient(170deg, #f8edd2f2, #ecdab3f2); border-radius: calc(var(--u) * .5); box-shadow: 0 2px 0 #b08a5a, 0 4px 14px #0006; }
+#card { position: absolute; top: calc(var(--u) * 1.6); left: calc(var(--u) * 1.6); width: calc(var(--u) * 23.5); padding: calc(var(--u) * .9) calc(var(--u) * 1.4) calc(var(--u) * 1.2); color: var(--ink); background: linear-gradient(170deg, #f8edd2f2, #ecdab3f2); border-radius: calc(var(--u) * .5); box-shadow: 0 2px 0 #b08a5a, 0 4px 14px #0006; }
 #card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--u) * .55); background: var(--rust); border-radius: calc(var(--u) * .5) 0 0 calc(var(--u) * .5); }
 #quest-place { font-size: calc(var(--u) * 1.45); color: #9a3a24; font-weight: 700; }
 #quest-title { font-size: calc(var(--u) * 2.15); line-height: 1.12; font-weight: 700; }

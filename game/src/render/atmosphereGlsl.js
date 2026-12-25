@@ -12,6 +12,26 @@ float noise2(vec2 p){ vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return textureLod(
 float fbm2(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*noise2(p); p=mat2(1.62,1.18,-1.18,1.62)*p+7.3; a*=.5; } return s; }
 `;
 
+// The walking salt storm: a ray is marched only where it passes through the storm's column.
+const GLSL_STORM_VEIL = `
+uniform vec4 uStorm;
+vec3 stormOver(vec3 color,vec3 dir,float far){
+  if(uStorm.w<.01) return color;
+  vec2 o=uEye.xz-uStorm.xy; float reach=uStorm.z*1.12,a=max(dot(dir.xz,dir.xz),1e-5),b=dot(o,dir.xz),k=b*b-a*(dot(o,o)-reach*reach);
+  if(k<=0.) return color; k=sqrt(k); float t0=max((-b-k)/a,0.),t1=min((-b+k)/a,far); if(dir.y>.001) t1=min(t1,(uStorm.z*1.25-uEye.y)/dir.y); if(t1<=t0) return color;
+  float gap=(t1-t0)/22.,t=t0+gap*hash12(gl_FragCoord.xy),clear=1.; vec3 dust=vec3(0.); vec3 warm=uSunColor*vec3(.47,.31,.17)+uAmbientUp*vec3(.50,.36,.26),cool=uSunColor*vec3(.085,.022,.006)+uAmbientUp*vec3(.20,.085,.065);
+  for(int i=0;i<22&&clear>.03;i++,t+=gap){
+    vec3 p=uEye+dir*t; vec2 q=(p.xz-uStorm.xy)/uStorm.z; float y=abs(p.y)/uStorm.z,r=length(q),lift=uTime*.10;
+    float roll=noise2(q*3.1+vec2(y*3.4-lift,y*2.3+3.))*.62+noise2(q*7.3+vec2(y*8.-lift*2.,-y*6.5))*.38,curl=noise2(q*17.+vec2(y*19.-lift*5.,-y*15.));
+    float body=1.02-r*r*(.70+.35*y)-y*1.30+(roll-.5)*1.20+(curl-.5)*.30; float thick=smoothstep(.02,.22,body); if(thick<=0.) continue;
+    float lit=clamp(.30+dot(normalize(vec3(q.x,y*.9+.15,q.y)),uSunDir)*.42+(roll-.5)*2.6+(curl-.5)*1.1+y*.60-body*.40,0.,1.);
+    float stop=1.-exp(-thick*gap*mix(.030,.16,smoothstep(30.,140.,t0))*uStorm.w); dust+=clear*stop*mix(cool,warm,lit); clear*=1.-stop;
+  }
+  vec3 air=skyGradient(normalize(vec3(dir.x,max(dir.y,.03),dir.z))); float miles=1.-exp(-t0*uHaze*.35);
+  return color*clear+mix(dust,air*(1.-clear),miles);
+}
+`;
+
 const GLSL_ATMOSPHERE = `
 uniform vec3 uEye,uSunDir,uSunColor,uZenith,uHorizon,uGlow,uAmbientUp,uAmbientDown;
 uniform float uTime,uNight,uHaze;
@@ -22,12 +42,13 @@ vec3 skyGradient(vec3 d){
   c+=uGlow*(pow(s,5.)*.30*low+pow(s,24.)*.35+pow(s,240.)*.5);
   return c;
 }
+${GLSL_STORM_VEIL}
 vec3 applyHaze(vec3 color,vec3 world){
   vec3 v=world-uEye; float d=length(v); vec3 n=v/max(d,.001);
   float thick=uHaze*(.35+.65*exp(-max(world.y,0.)*.016));
   float f=1.-exp(-pow(d*thick,1.25));
   vec3 haze=skyGradient(normalize(vec3(n.x,max(n.y,.03),n.z)));
-  return mix(color,haze,clamp(f,0.,.96));
+  return stormOver(mix(color,haze,clamp(f,0.,.96)),n,d);
 }
 `;
 
