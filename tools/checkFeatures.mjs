@@ -23,6 +23,20 @@ check('the chart offers three clear roads and pennants mark the chosen one', roa
 const storm = await ask(`const stand = ${stand}, S = G.storm, wind = G.wind; S.rest = 0; G.tick(0.05); const up = S.awake; for (let i = 0; i < 1400 && S.finds.filter((f) => !f.taken).length < 2; i++) S.update(0.1, G); const dug = S.finds.filter((f) => !f.taken).length, purse = Q.market.shells, f = S.finds.find((q) => !q.taken); if (f) stand(f.x, f.z); const gain = Q.market.shells - purse; const heart = S.gustAt(S.x, S.z), calm = S.gustAt(S.x + 400, S.z); const M = new FreightMarket(); M.accept(FREIGHT_JOBS.find((j) => j.kind === 'fragile')); const whole = M.load.worth; M.carry(2, 0, 0, false, 1); return { up, dug, gain, heart, calm, scoured: M.load.worth < whole };`);
 check('the salt storm walks, quickens sails, scours glass and digs up chests', storm.up && storm.dug > 0 && storm.gain > 0 && storm.heart > 1.4 && storm.calm === 1 && storm.scoured, JSON.stringify(storm));
 await ask('G.board(true); G.planner.chosen = null; Q.tracked = 4; return 1'); await game.wait(700); const listed = await game.run("document.querySelectorAll('#roads li').length"); await game.tap('Digit2'); await game.wait(200); const saddle = await ask("return { pick: G.planner.chosen && G.planner.chosen.id, shown: document.getElementById('roads').classList.contains('show'), names: [...document.querySelectorAll('.sight')].filter((s) => s.style.opacity === '1').length }");
+const logs = await ask(`const stand = ${stand}, before = Q.market.shells, open = []; for (const s of CONVOY) { stand(s.x + Math.cos(s.yaw) * 10, s.z - Math.sin(s.yaw) * 10); const o = Q.offer(G); if (o && o.label.includes(s.name)) { open.push(s.id); o.act(); } } return { open, paid: Q.market.shells - before, again: !!convoyNear(CONVOY[0].x, CONVOY[0].z, Q.flags) }`);
+check('the four wrecks of the convoy can be reached and their logs read once', logs.open.length === 4 && logs.paid === 32 && !logs.again, JSON.stringify(logs));
+// The route search once re-opened cells without end under some winds; every trip must now settle quickly.
+const trips = await game.run(`(() => {
+  const G = whitewake, P = G.planner, spot = (n) => { const turn = n * 2.399, far = 780 * Math.sqrt((n * 0.618) % 1); return [Math.sin(turn) * far, Math.cos(turn) * far]; };
+  let slowest = 0, broken = 0;
+  for (let n = 1; n <= 200; n++) {
+    const wind = { heading: n * 0.71, strength: 0.8 + (n % 7) * 0.08 }, began = performance.now();
+    const path = P.search(spot(n), spot(n * 3 + 1), { wind, storm: G.storm, riding: n % 5 > 0, fittings: {} }, n % 2 ? 1 : 9);
+    slowest = Math.max(slowest, performance.now() - began); if (path.length < 2 || path.flat().some((v) => !isFinite(v))) broken++;
+  }
+  return { slowest: Math.round(slowest), broken };
+})()`);
+check('two hundred trips under any wind are planned without a stall', !trips.broken && trips.slowest < 400, JSON.stringify(trips));
 check('a road can be chosen from the saddle', listed === 3 && saddle.shown && saddle.pick === 'wind', JSON.stringify({ listed, ...saddle }));
 const hailed = await ask(`const stand = ${stand}, c = G.traffic.crews[0]; stand(c.cart.x + 9, c.cart.z); const near = G.passing && G.passing.name; if (G.passing) Q.hearRumour(G.passing, G); return { near, rumours: Q.rumours.size, moved: G.traffic.crews.map((q) => Math.round(q.pace)) };`);
 check('a passing crew can be hailed and marks a float', !!hailed.near && hailed.rumours === 1, JSON.stringify(hailed));

@@ -32,13 +32,13 @@ class RoutePlanner {
     let total = 0; for (let i = 1; i < path.length; i++) { const [ax, az] = path[i - 1], [bx, bz] = path[i]; total += Math.hypot(bx - ax, bz - az) / this.paceOver((ax + bx) / 2, (az + bz) / 2, headingTo(ax, az, bx, bz), trip); } return total;
   }
 
-  // Least time across the grid. Straying from the road can be made dear, which is how the safe road is found.
+  // Least time across the grid, each cell settled once. Straying from the road can be made dear, which is how the safe road is found.
   search(from, to, trip, stray = 1) {
-    const start = this.cellAt(...from), end = this.cellAt(...to), best = new Float32Array(PLAN_SIDE * PLAN_SIDE).fill(Infinity), came = new Int32Array(best.length).fill(-1), open = new SoonestFirst(), fastest = TOP_SPEED * 1.6; best[start] = 0; open.add(start, 0);
+    const start = this.cellAt(...from), end = this.cellAt(...to), best = new Float64Array(PLAN_SIDE * PLAN_SIDE).fill(Infinity), settled = new Uint8Array(best.length), came = new Int32Array(best.length).fill(-1), open = new SoonestFirst(), fastest = TOP_SPEED * 1.6; best[start] = 0; open.add(start, 0);
     while (open.size) {
-      const k = open.take(); if (k === end) break; const [x, z] = this.centre(k), i = k % PLAN_SIDE, j = Math.floor(k / PLAN_SIDE);
+      const k = open.take(); if (k === end) break; if (settled[k]) continue; settled[k] = 1; const [x, z] = this.centre(k), i = k % PLAN_SIDE, j = Math.floor(k / PLAN_SIDE);
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        if ((!di && !dj) || i + di < 0 || j + dj < 0 || i + di >= PLAN_SIDE || j + dj >= PLAN_SIDE) continue; const n = k + dj * PLAN_SIDE + di, cell = this.cells[n]; if (cell.shut && n !== end) continue;
+        if ((!di && !dj) || i + di < 0 || j + dj < 0 || i + di >= PLAN_SIDE || j + dj >= PLAN_SIDE) continue; const n = k + dj * PLAN_SIDE + di, cell = this.cells[n]; if (settled[n] || (cell.shut && n !== end)) continue;
         const cost = best[k] + Math.hypot(di, dj) * PLAN_CELL / this.paceOver(x, z, Math.atan2(di, dj), trip) * cell.clutter * (cell.road ? 1 : stray); if (cost >= best[n]) continue;
         best[n] = cost; came[n] = k; const [nx, nz] = this.centre(n); open.add(n, cost + Math.hypot(nx - to[0], nz - to[1]) / fastest);
       }

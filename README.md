@@ -20,6 +20,7 @@ Open `game/index.html` in desktop Chrome. There is nothing to install or build, 
 - Choose your road on the chart. It works out up to three from where you stand, timed for the wind that is blowing: the red shell road, the quickest line over open salt, and a detour past glass floats.
 - Or choose it from the saddle: the same three roads stay listed while you sail, with the time each would take, and 1, 2 or 3 sets out the pennants.
 - Watch for the Grievance, a salt storm that walks downwind across the flats. Inside it a sail pulls half as hard again, there is no horizon, and glass cargo loses its worth. Behind it, for a while, lie the chests it has dug up.
+- Find the lost convoy: four wrecks that came down with the Perpetua, inked on the chart, each with a captain's log to read.
 - Haul freight for shells. Twenty-one loads across seven yards, and the cargo decides the road: fragile hates knocks and storms, fresh loses value by the second, heavy drags.
 - Spend the shells at Hob's cart shed on a topsail, broad wheels or copper shoes. Each makes different ground the fast ground.
 - Hail the six other crews on the Line. They know where things are.
@@ -49,7 +50,7 @@ Plain JavaScript and WebGL2, written for this game: no engine, no libraries, no 
 | Folder | Job |
 | --- | --- |
 | `game/src/core` | vectors, noise, the mesh builder |
-| `game/src/world` | the atlas, terrain, returning water, every landmark, plants, sky, the salt storm |
+| `game/src/world` | the atlas, terrain, returning water, every landmark, plants, sky, the salt storm, the lost convoy |
 | `game/src/actors` | the wayfarer, the sail-cart, the people of the salt, townsfolk, other crews |
 | `game/src/play` | wind and sailing, walking, camera, quests, route planning, freight, cart fittings |
 | `game/src/render` | shaders, shadows, reflections, film grade |

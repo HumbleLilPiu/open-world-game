@@ -44,7 +44,7 @@ void main(){
   c+=texture(uBloom,vUv).rgb*.10+texture(uShafts,vUv).rgb*.32;
   c*=uExposure; vec2 v=vUv-.5; c*=1.-dot(v,v)*.62;
   c=filmCurve(c*.62); // curve already returns display-referred values
-  float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.16);
+  float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.26); c=pow(max(c,vec3(0.)),vec3(1.16)); // deeper middle tones, so pale salt keeps its shape against the sky
   c=mix(c,c*vec3(.93,1.,1.07),(1.-l)*.35); c=mix(c,c*vec3(1.05,1.,.94),l*.5);
   c+=(hash(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.014; outColor=vec4(c*uFade,1.);
 }`;

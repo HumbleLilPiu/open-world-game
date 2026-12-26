@@ -2,7 +2,7 @@
 'use strict';
 
 const STAGED_SHOTS = {
-  cover: { hour: 15.5, open: [0, 1, 2], track: 3, shells: 64, fittings: { topsail: 1 }, ride: { x: -330, z: 372, yaw: 2.0, speed: 17 }, view: { yaw: 2.0, tilt: 0.16, zoom: 1.7 }, sail: true, crews: [[0, 74, -1], [4, 130, -1], [2, 190, 1]], storm: { x: 110, z: 110 }, setup: (g) => { g.quests.market.accept(FREIGHT_JOBS.find((j) => j.cargo === 'bone meal')); g.quests.freight.left = 88; } },
+  cover: { hour: 15.5, open: [0, 1, 2], track: 3, shells: 64, fittings: { topsail: 1 }, ride: { x: -308, z: 359, yaw: 1.97, speed: 17 }, view: { yaw: 1.92, tilt: 0.16, zoom: 1.7 }, sail: true, crews: [[0, 74, -1], [4, 130, -1], [2, 190, 1]], storm: { x: 130, z: 120 }, setup: (g) => { g.quests.market.accept(FREIGHT_JOBS.find((j) => j.cargo === 'bone meal')); g.quests.freight.left = 88; } },
   town: { hour: 8.8, open: [], walk: [-570.6, 524.0, -1.6], view: { yaw: -1.0, tilt: 0.2, zoom: 2.1 }, setup: (g) => { const p = g.folk.people[0]; g.quests.flags = {}; g.converse(p, p.lines(g.quests)); g.hud.nextLine(); g.hud.nextLine(); g.hud.speech.shown = 999; } },
   freight: { hour: 9.4, open: [0], track: 1, shells: 38, walk: [-520, 456, 2.4], view: { yaw: -2.6, tilt: 0.1, zoom: 1.2 }, setup: (g) => g.hud.board.postLoads('keelhaven', g.quests.market) },
   shed: { hour: 9.4, open: [0], track: 1, shells: 58, walk: [-484, 462, 2.4], view: { yaw: 2.9, tilt: 0.1, zoom: 1.2 }, setup: (g) => g.hud.board.postFittings(g.quests) },
