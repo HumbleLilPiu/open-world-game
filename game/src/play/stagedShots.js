@@ -7,7 +7,7 @@ const STAGED_SHOTS = {
   freight: { hour: 9.4, open: [0], track: 1, shells: 38, walk: [-520, 456, 2.4], view: { yaw: -2.6, tilt: 0.1, zoom: 1.2 }, setup: (g) => g.hud.board.postLoads('keelhaven', g.quests.market) },
   shed: { hour: 9.4, open: [0], track: 1, shells: 58, walk: [-484, 462, 2.4], view: { yaw: 2.9, tilt: 0.1, zoom: 1.2 }, setup: (g) => g.hud.board.postFittings(g.quests) },
   chart: { hour: 12, open: [0, 1, 2], track: 4, shells: 64, delivered: 3, walk: [-210, 336, 1.4], cart: { x: -222, z: 322 }, floats: 5, flags: { candle: 1 }, storm: { x: 330, z: 90 }, setup: (g) => { g.hud.toggleChart(true, g); g.planner.choose(1); g.hud.listRoutes(g); } },
-  headgate: { hour: 10.5, open: [0, 1, 2, 3, 4, 5, 6, 7], shells: 212, floats: 9, delivered: 6, fittings: { topsail: 1, shoes: 1 }, ride: { x: 30, z: -600, yaw: 3.1, speed: 12 }, view: { yaw: 3.15, tilt: 0.1, zoom: 2.0 }, sail: true, crews: [[1, 60, -1]], setup: (g) => { g.props.floodOpen = 1; } },
+  headgate: { hour: 9.5, open: [0, 1, 2, 3, 4, 5, 6, 7], shells: 212, floats: 9, delivered: 6, fittings: { topsail: 1, shoes: 1 }, ride: { x: 18, z: -650, yaw: 3.17, speed: 12 }, view: { yaw: 3.17, tilt: 0.09, zoom: 1.7 }, sail: true, crews: [[1, 85, -1]], setup: (g) => { g.props.floodOpen = 1; } },
   needles: { hour: 18.3, open: [0, 1, 2, 3, 4], ride: { x: 300, z: -160, yaw: -1.5, speed: 16 }, view: { yaw: -1.62, tilt: 0.05, zoom: 1.0 }, wind: 100, sail: true },
   title: { hour: 17.3 },
 };
