@@ -24,6 +24,19 @@ function buildTerraces(site) {
   for (const [x, z] of [[542, 336], [556, 362], [558, 400], [550, 288]]) site.lampPost(x, z); site.flag(690, site.ground(690, 372), 372, 11, PAINT.teal, PAINT.cream, 1.8);
 }
 
+// The Rakers' Mill: a striped tower in the middle of the flats, tall enough to steer by from the far side of the sea.
+const RAKERS_MILL = [100, 222];
+function buildRakersMill(site) {
+  const f = site.forge, [x, z] = RAKERS_MILL, y = site.ground(x, z) - 1.5, tall = 62, foot = 8.6, neck = 4.6, bands = 7, wide = (t) => lerp(foot, neck, Math.pow(t, 0.8));
+  f.push(M4.translate(x, y, z));
+  for (let i = 0; i < bands; i++) { const a = i / bands, b = (i + 1) / bands; f.paint(i % 2 ? PAINT.cream : 0xc23f2c, SURFACE.plaster).lathe([[wide(a), a * tall], [wide((a + b) / 2), (a + b) / 2 * tall], [wide(b), b * tall]], 28); }
+  f.paint(PAINT.oak, SURFACE.wood).lathe([[neck, tall - 0.4], [neck + 2.6, tall], [neck + 2.7, tall + 0.5], [neck, tall + 0.6]], 28); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; f.beam([Math.sin(a) * (neck + 2.4), tall + 0.5, Math.cos(a) * (neck + 2.4)], [Math.sin(a) * (neck + 2.4), tall + 2, Math.cos(a) * (neck + 2.4)], 0.16); }
+  f.paint(PAINT.cream, SURFACE.plaster).lathe([[neck * 0.86, tall + 0.4], [neck * 0.86, tall + 6]], 24); f.paint(PAINT.teal, SURFACE.paint).lathe([[neck * 1.08, tall + 5.8], [neck * 1.0, tall + 8.6], [neck * 0.62, tall + 11.4], [0.5, tall + 13], [0.05, tall + 17]], 24);
+  f.paint(PAINT.tar, SURFACE.wood); f.beam([0, tall + 3.6, 0], [-neck - 5.4, tall + 3.6, 0], 0.9);
+  for (const [a, h] of [[0.12, 0.2], [0.34, 0.2], [0.56, 0.2], [0.78, 0.2]]) f.push(M4.translate(-wide(a) - 0.05, a * tall, 0), M4.rotateY(-Math.PI / 2)).box(1.7, 2.8, h * 2).pop();
+  f.pop(); site.spinners.push({ at: [x - neck - 5, y + tall + 3.6, z], yaw: -Math.PI / 2, scale: 6.4, speed: 0.32 }); site.blockCircle(x, z, foot + 0.4); site.lamp(x - neck - 1, y + tall + 2, z, 40);
+}
+
 function buildWindcomb(site) {
   const f = site.forge;
   for (let i = 0; i < 12; i++) { // the great pipes, tallest in the middle

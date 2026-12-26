@@ -2,12 +2,12 @@
 'use strict';
 
 const STAGED_SHOTS = {
-  cover: { hour: 15.5, open: [0, 1, 2], track: 3, shells: 64, fittings: { topsail: 1 }, ride: { x: -308, z: 359, yaw: 1.97, speed: 17 }, view: { yaw: 1.92, tilt: 0.16, zoom: 1.7 }, sail: true, crews: [[0, 74, -1], [4, 130, -1], [2, 190, 1]], storm: { x: 130, z: 120 }, setup: (g) => { g.quests.market.accept(FREIGHT_JOBS.find((j) => j.cargo === 'bone meal')); g.quests.freight.left = 88; } },
-  town: { hour: 8.8, open: [], walk: [-570.6, 524.0, -1.6], view: { yaw: -1.0, tilt: 0.2, zoom: 2.1 }, setup: (g) => { const p = g.folk.people[0]; g.quests.flags = {}; g.converse(p, p.lines(g.quests)); g.hud.nextLine(); g.hud.nextLine(); g.hud.speech.shown = 999; } },
+  cover: { hour: 15.5, open: [0, 1, 2], track: 3, shells: 64, fittings: { topsail: 1 }, ride: { x: -300, z: 354, yaw: 1.95, speed: 17 }, view: { yaw: 1.84, tilt: 0.15, zoom: 1.7 }, sail: true, crews: [[0, 74, -1], [4, 130, -1], [2, 190, 1]], storm: { x: 195, z: 150 }, setup: (g) => { g.quests.market.accept(FREIGHT_JOBS.find((j) => j.cargo === 'bone meal')); g.quests.freight.left = 88; } },
+  town: { hour: 10, open: [], walk: [-570.6, 524.0, -1.6], view: { yaw: -1.0, tilt: 0.14, zoom: 1.7 }, setup: (g) => { const p = g.folk.people[0]; g.quests.flags = {}; g.converse(p, p.lines(g.quests)); g.hud.nextLine(); g.hud.nextLine(); g.hud.speech.shown = 999; } },
   freight: { hour: 9.4, open: [0], track: 1, shells: 38, walk: [-520, 456, 2.4], view: { yaw: -2.6, tilt: 0.1, zoom: 1.2 }, setup: (g) => g.hud.board.postLoads('keelhaven', g.quests.market) },
   shed: { hour: 9.4, open: [0], track: 1, shells: 58, walk: [-484, 462, 2.4], view: { yaw: 2.9, tilt: 0.1, zoom: 1.2 }, setup: (g) => g.hud.board.postFittings(g.quests) },
   chart: { hour: 12, open: [0, 1, 2], track: 4, shells: 64, delivered: 3, walk: [-210, 336, 1.4], cart: { x: -222, z: 322 }, floats: 5, flags: { candle: 1 }, storm: { x: 330, z: 90 }, setup: (g) => { g.hud.toggleChart(true, g); g.planner.choose(1); g.hud.listRoutes(g); } },
-  headgate: { hour: 11, open: [0, 1, 2, 3, 4, 5, 6, 7], shells: 212, floats: 9, delivered: 6, fittings: { topsail: 1, shoes: 1 }, ride: { x: 22, z: -640, yaw: 3.2, speed: 12 }, view: { yaw: 3.2, tilt: 0.12, zoom: 1.5 }, sail: true, crews: [[1, 92, -1]], setup: (g) => { g.props.floodOpen = 1; } },
+  headgate: { hour: 10.5, open: [0, 1, 2, 3, 4, 5, 6, 7], shells: 212, floats: 9, delivered: 6, fittings: { topsail: 1, shoes: 1 }, ride: { x: 30, z: -600, yaw: 3.1, speed: 12 }, view: { yaw: 3.15, tilt: 0.1, zoom: 2.0 }, sail: true, crews: [[1, 60, -1]], setup: (g) => { g.props.floodOpen = 1; } },
   needles: { hour: 18.3, open: [0, 1, 2, 3, 4], ride: { x: 300, z: -160, yaw: -1.5, speed: 16 }, view: { yaw: -1.62, tilt: 0.05, zoom: 1.0 }, wind: 100, sail: true },
   title: { hour: 17.3 },
 };

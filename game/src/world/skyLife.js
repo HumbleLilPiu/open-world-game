@@ -46,5 +46,5 @@ class SkyLife {
     lists.forEach((rows, i) => this.device.updateInstances(this.gullPoses[i], new Float32Array(rows), rows.length / INSTANCE_FLOATS));
     for (const s of this.spinners) s.angle += dt * s.speed * wind.strength;
   }
-  drawables() { return [...this.gullPoses.map((mesh) => ({ mesh, at: [0, 40, 0], radius: 5000 })), ...this.spinners.map((s) => ({ mesh: this.rotor, model: M4.chain(M4.place(s.at[0], s.at[1], s.at[2], s.yaw, s.scale), M4.rotateZ(s.angle)), at: s.at, radius: 8 }))]; }
+  drawables() { return [...this.gullPoses.map((mesh) => ({ mesh, at: [0, 40, 0], radius: 5000 })), ...this.spinners.map((s) => ({ mesh: this.rotor, model: M4.chain(M4.place(s.at[0], s.at[1], s.at[2], s.yaw, s.scale), M4.rotateZ(s.angle)), at: s.at, radius: 8 * s.scale }))]; }
 }
